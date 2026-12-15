@@ -4,6 +4,7 @@ import Audience from '../components/Audience.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BarreMobile from '../components/BarreMobile.astro';
+import Panier from '../components/panier/Panier.astro';
 import { cheminPropre } from '../lib/chemin';
 import { imagePartage, nomSite, urlAbsolue } from '../lib/seo';
 
@@ -89,11 +90,13 @@ const surVercel = import.meta.env.VERCEL === '1';
     </main>
     <Footer />
     <BarreMobile />
+    <Panier />
 
     <script>
       import '../scripts/menu';
       import '../scripts/reveal';
       import '../scripts/statut';
+      import '../scripts/panier';
     </script>
     {surVercel && <Audience />}
   </body>

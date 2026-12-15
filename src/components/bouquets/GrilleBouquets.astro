@@ -6,19 +6,9 @@
  * tous les bouquets restent visibles et le bouton mène au formulaire de commande.
  */
 import Photo from '../Photo.astro';
-import Choix from '../Choix.astro';
 import { bouquets } from '../../data/bouquets';
-import { occasions, tailles } from '../../data/accueil';
-import { tarifs } from '../../data/commerce';
+import { occasions } from '../../data/accueil';
 
-const optionsTailles = tailles.map((t) => ({
-  id: t.id,
-  titre: t.nom,
-  prix: tarifs[t.id],
-  defaut: t.defaut,
-  libelle: t.nom,
-}));
-const tailleDefaut = tailles.find((t) => t.defaut) ?? tailles[0];
 ---
 
 <section class="section grille" id="bouquets" aria-labelledby="titre-grille" data-bouquets>
@@ -49,7 +39,7 @@ const tailleDefaut = tailles.find((t) => t.defaut) ?? tailles[0];
     <ul class="cartes">
       {
         bouquets.map((b) => (
-          <li class="carte" data-bouquet-carte data-occasions={b.occasions.join(' ')}>
+          <li class="carte" data-bouquet-carte data-nom={b.nom} data-desc={b.description} data-occasions={b.occasions.join(' ')}>
             <div class="carte__photo">
               <Photo
                 id={b.photo}
@@ -60,19 +50,10 @@ const tailleDefaut = tailles.find((t) => t.defaut) ?? tailles[0];
             <div class="carte__corps">
               <h3 class="carte__nom">{b.nom}</h3>
               <p class="carte__desc">{b.description}</p>
-              <div class="carte__tailles avec-js">
-                <Choix
-                  compact
-                  nom={`taille-${b.id}`}
-                  legende={`Taille du bouquet « ${b.nom} »`}
-                  legendeCachee
-                  options={optionsTailles}
-                />
-              </div>
-              <a class="btn carte__bouton" href="#commande" data-commander data-bouquet={b.id}>
-                <span>Commander<span class="avec-js"> · <span data-taille-cible>{tailleDefaut.nom}</span></span></span>
-                <span class="visually-hidden"> : {b.nom}</span>
-              </a>
+              <button class="btn carte__bouton avec-js" type="button" data-choisir data-bouquet={b.id}>
+                Choisir<span class="visually-hidden"> : {b.nom}</span>
+              </button>
+              <a class="btn carte__bouton sans-js" href="/contact">Commander par message</a>
             </div>
           </li>
         ))
@@ -184,13 +165,15 @@ const tailleDefaut = tailles.find((t) => t.defaut) ?? tailles[0];
     font-size: var(--fs-small);
   }
 
-  .carte__tailles {
-    margin-top: auto;
-    padding-top: var(--s-2);
-  }
 
   .carte__bouton {
     width: 100%;
+    margin-top: auto;
+  }
+
+  .carte__photo,
+  .carte__nom {
+    cursor: pointer;
   }
 
   /* Sans JavaScript, le bouton mène simplement au formulaire : pas de pastille de taille à ajuster. */

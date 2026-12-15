@@ -1,0 +1,343 @@
+---
+/**
+ * Panier : un tiroir (balise <dialog>) présent sur toutes les pages. Ouvert depuis le bouton « Panier »
+ * de l'en-tête. Deux écrans dans la même fenêtre : 1) le panier (quantités), 2) « Pour quand et où ? » avec
+ * les coordonnées. Le contenu du panier part dans un champ caché « commande » (voir src/scripts/panier.ts).
+ * Pas de paiement en ligne : Pearl reçoit la commande et la confirme (à valider avec Pearl, PLACEHOLDERS.md).
+ */
+import Form from '../Form.astro';
+import Champ from '../Champ.astro';
+import Choix from '../Choix.astro';
+import Reassurances from '../Reassurances.astro';
+import { boutiques } from '../../data/boutiques';
+import { tarifLivraison } from '../../data/commerce';
+
+const optionsReception = [
+  { id: 'retrait', titre: 'Retrait en boutique', description: 'Gratuit', defaut: true },
+  { id: 'livraison', titre: 'Livraison à Genève', description: `Tarif : ${tarifLivraison}` },
+];
+const optionsBoutiques = boutiques.map((b) => ({ valeur: b.nom, texte: `${b.nom}, ${b.adresse.rue}` }));
+---
+
+<dialog class="panier" id="panier" aria-labelledby="panier-titre" data-panier>
+  <div class="panier__haut">
+    <h2 id="panier-titre" class="panier__titre" data-panier-titre>Votre panier</h2>
+    <button class="panier__fermer" type="button" data-fermer-panier aria-label="Fermer le panier">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+
+  <div class="panier__corps">
+    <!-- Écran 1 : le panier -->
+    <div data-ecran="panier">
+      <div class="panier__vide" data-panier-vide>
+        <p>Votre panier est vide.</p>
+        <a class="btn" href="/bouquets#bouquets" data-fermer-panier>Voir les bouquets</a>
+      </div>
+
+      <ul class="panier__liste" data-panier-liste></ul>
+
+      <div class="panier__pied" data-panier-pied hidden>
+        <p class="panier__total" data-panier-total></p>
+        <button class="gros-bouton gros-bouton--plein" type="button" data-vers-commande>Commander</button>
+        <a class="panier__encore" href="/bouquets#bouquets" data-fermer-panier>Ajouter d’autres bouquets</a>
+      </div>
+    </div>
+
+    <!-- Écran 2 : pour quand et où -->
+    <div data-ecran="commande" hidden>
+      <button class="panier__retour" type="button" data-vers-panier>← Revenir au panier</button>
+      <p class="panier__recap" data-panier-recap></p>
+
+      <Form id="form-panier" sujet="Commande de bouquets" bouton="Envoyer ma commande" merci="commande">
+        <input type="hidden" name="commande" value="" data-champ-commande />
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">Retrait ou livraison</legend>
+          <Choix nom="reception" legende="Comment recevoir ?" legendeCachee options={optionsReception} colonnes={2} requis />
+          <div class="grille-champs" data-si="reception:retrait">
+            <Champ id="panier-boutique" nom="boutique_retrait" etiquette="Boutique de retrait" options={optionsBoutiques} vide="Choisir une boutique" requisSiVisible pleine />
+          </div>
+          <div class="grille-champs" data-si="reception:livraison">
+            <Champ id="panier-destinataire" nom="destinataire" etiquette="Nom du destinataire" autocomplete="off" requisSiVisible />
+            <Champ id="panier-tel-dest" nom="telephone_destinataire" etiquette="Téléphone du destinataire" type="tel" inputmode="tel" autocomplete="off" />
+            <Champ id="panier-adresse" nom="adresse_livraison" etiquette="Adresse de livraison" autocomplete="off" requisSiVisible pleine />
+            <Champ id="panier-npa" nom="npa_localite" etiquette="Code postal et localité" autocomplete="off" requisSiVisible />
+            <Champ id="panier-acces" nom="acces" etiquette="Étage, code, interphone" autocomplete="off" />
+          </div>
+          <Champ id="panier-date" nom="date_souhaitee" etiquette="Pour quel jour ?" type="date" minAujourdhui requis />
+        </fieldset>
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">Vos coordonnées</legend>
+          <div class="grille-champs">
+            <Champ id="panier-nom" nom="nom" etiquette="Prénom et nom" autocomplete="name" requis pleine />
+            <Champ id="panier-tel" nom="telephone" etiquette="Téléphone" type="tel" inputmode="tel" autocomplete="tel" requis />
+            <Champ id="panier-email" nom="email" etiquette="E-mail" type="email" inputmode="email" autocomplete="email" requis />
+          </div>
+          <Champ id="panier-carte" nom="message_carte" etiquette="Un petit mot pour la carte" lignes={2} />
+        </fieldset>
+
+        <div slot="avant-envoi" class="panier__avant">
+          <Reassurances />
+        </div>
+      </Form>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .panier {
+    padding: 0;
+    border: 0;
+    background: var(--ivoire);
+    color: var(--encre);
+    overflow: hidden;
+    /* Téléphone : feuille qui monte du bas, presque plein écran. */
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+
+  .panier[open] {
+    display: flex;
+    flex-direction: column;
+    animation: monte 0.35s var(--ease);
+  }
+
+  .panier::backdrop {
+    background: rgb(17 27 21 / 0.55);
+  }
+
+  @media (min-width: 700px) {
+    /* Ordinateur : tiroir à droite. */
+    .panier {
+      inset: 0 0 0 auto;
+      width: min(32rem, 100%);
+      max-height: none;
+      height: 100dvh;
+      border-radius: 0;
+    }
+
+    .panier[open] {
+      animation: glisse 0.35s var(--ease);
+    }
+  }
+
+  @keyframes monte {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes glisse {
+    from {
+      transform: translateX(40px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panier[open] {
+      animation: none;
+    }
+  }
+
+  .panier__haut {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-4) var(--s-5);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  .panier__titre {
+    font-size: 2rem;
+  }
+
+  .panier__fermer {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1.5px solid var(--trait);
+    border-radius: 50%;
+    background: var(--ivoire-carte);
+    cursor: pointer;
+    color: inherit;
+  }
+
+  .panier__fermer svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .panier__corps {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--s-5);
+  }
+
+  .panier__vide {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    font-size: var(--fs-lead);
+  }
+
+  .panier__vide[hidden],
+  .panier__pied[hidden] {
+    display: none;
+  }
+
+  .panier__liste {
+    list-style: none;
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .panier__pied {
+    display: grid;
+    gap: var(--s-4);
+    margin-top: var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--trait);
+  }
+
+  .panier__total {
+    font-size: var(--fs-lead);
+    font-weight: 600;
+  }
+
+  .panier__total:empty {
+    display: none;
+  }
+
+  .panier__encore {
+    justify-self: center;
+    padding: var(--s-3);
+    font-weight: 500;
+  }
+
+  .panier__retour {
+    margin-bottom: var(--s-4);
+    padding: var(--s-2) 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--feuille);
+    cursor: pointer;
+  }
+
+  .panier__recap {
+    margin-bottom: var(--s-5);
+    padding: var(--s-4);
+    border-radius: var(--r-md);
+    background: var(--rose-pale);
+    font-size: var(--fs-small);
+    white-space: pre-line;
+  }
+
+  .panier :global(.formulaire__corps) {
+    gap: var(--s-6);
+  }
+
+  .panier__avant {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  /* — Lignes du panier (créées par panier.ts) — */
+  .panier :global(.ligne) {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    gap: var(--s-4);
+    align-items: center;
+    padding: var(--s-3);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+  }
+
+  .panier :global(.ligne__photo) {
+    width: 5rem;
+    height: 5rem;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--sable);
+  }
+
+  .panier :global(.ligne__photo img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .panier :global(.ligne__nom) {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .panier :global(.ligne__info) {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .panier :global(.ligne__actions) {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+
+  .panier :global(.quantite) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .panier :global(.quantite button),
+  :global(.fiche .quantite button) {
+    width: 3rem;
+    height: 3rem;
+    border: 1.5px solid var(--encre);
+    border-radius: 50%;
+    background: var(--ivoire);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--encre);
+  }
+
+  .panier :global(.quantite output),
+  :global(.fiche .quantite output) {
+    min-width: 2rem;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .panier :global(.ligne__retirer) {
+    padding: var(--s-2) var(--s-3);
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--fs-small);
+    text-decoration: underline;
+    color: var(--gris);
+    cursor: pointer;
+  }
+</style>

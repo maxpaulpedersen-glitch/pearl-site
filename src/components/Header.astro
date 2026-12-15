@@ -24,7 +24,14 @@ const estActif = (href: string) => chemin === href || chemin.startsWith(`${href}
       </ul>
     </nav>
 
-    <a class="btn entete__cta" href={ctaCommander.href}>{ctaCommander.libelle}</a>
+    <div class="entete__droite">
+      <button class="panier-bouton" type="button" data-ouvrir-panier aria-label="Ouvrir le panier">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 9h14l-1.2 10H6.200zM9 9V7a3 3 0 0 1 6 0v2" /></svg>
+        <span class="panier-bouton__texte">Panier</span>
+        <span class="panier-bouton__compte" data-panier-compte hidden>0</span>
+      </button>
+      <a class="btn entete__cta" href={ctaCommander.href}>{ctaCommander.libelle}</a>
+    </div>
 
     <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-bouton>
       <span data-menu-libelle>Menu</span>
@@ -99,8 +106,60 @@ const estActif = (href: string) => chemin === href || chemin.startsWith(`${href}
     transform: scaleX(1);
   }
 
-  .entete__cta {
+  .entete__droite {
     justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .panier-bouton {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 var(--s-4);
+    border: 1.5px solid var(--encre);
+    border-radius: var(--r-pill);
+    background: transparent;
+    font-family: var(--font-texte);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--encre);
+    cursor: pointer;
+  }
+
+  .panier-bouton svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .panier-bouton__compte {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.35rem;
+    border-radius: var(--r-pill);
+    background: var(--feuille);
+    color: var(--ivoire);
+    font-size: 0.8rem;
+  }
+
+  .panier-bouton__compte.saute {
+    animation: saute 0.5s var(--ease);
+  }
+
+  @keyframes saute {
+    40% {
+      transform: scale(1.5);
+    }
   }
 
   .menu-bouton {
@@ -110,7 +169,8 @@ const estActif = (href: string) => chemin === href || chemin.startsWith(`${href}
   /* — Téléphone et tablette : menu repliable (« Commander » passe dans la barre fixe du bas) — */
   @media (max-width: 899.98px) {
     .entete__interieur {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1fr auto auto;
+      column-gap: var(--s-3);
     }
 
     .entete__cta {

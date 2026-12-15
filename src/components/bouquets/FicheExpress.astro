@@ -1,0 +1,181 @@
+---
+/**
+ * Fiche express d'un bouquet : s'ouvre quand on touche un bouquet. Le bouquet est déjà choisi ;
+ * il ne reste qu'à prendre la taille (« Généreux » présélectionné), la quantité, puis « Ajouter au panier ».
+ * Le contenu (photo, nom, texte) est rempli par src/scripts/panier.ts depuis la carte touchée.
+ */
+import Choix from '../Choix.astro';
+import { tailles } from '../../data/accueil';
+import { tarifs } from '../../data/commerce';
+
+const optionsTailles = tailles.map((t) => ({
+  id: t.id,
+  titre: t.nom,
+  description: t.description,
+  prix: tarifs[t.id],
+  badge: t.badge,
+  defaut: t.defaut,
+}));
+const donneesTailles = Object.fromEntries(tailles.map((t) => [t.id, { nom: t.nom, prix: tarifs[t.id] }]));
+---
+
+<dialog class="fiche" id="fiche" aria-labelledby="fiche-titre" data-fiche>
+  <script type="application/json" data-tailles set:html={JSON.stringify(donneesTailles)} />
+  <button class="fiche__fermer" type="button" data-fermer-fiche aria-label="Fermer">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
+  <div class="fiche__photo" data-fiche-photo></div>
+  <div class="fiche__corps">
+    <h2 id="fiche-titre" class="fiche__nom" data-fiche-nom></h2>
+    <p class="fiche__desc" data-fiche-desc></p>
+    <Choix nom="fiche-taille" legende="Quelle taille ?" options={optionsTailles} />
+    <div class="fiche__ligne">
+      <div class="quantite" role="group" aria-label="Quantité">
+        <button type="button" data-moins aria-label="Un de moins">−</button>
+        <output data-qte aria-live="polite">1</output>
+        <button type="button" data-plus aria-label="Un de plus">+</button>
+      </div>
+      <button class="gros-bouton gros-bouton--plein fiche__ajouter" type="button" data-ajouter>Ajouter au panier</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .fiche {
+    padding: 0;
+    border: 0;
+    background: var(--ivoire);
+    color: var(--encre);
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 94dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    overflow: hidden;
+  }
+
+  .fiche[open] {
+    display: flex;
+    flex-direction: column;
+    animation: monte 0.35s var(--ease);
+  }
+
+  .fiche::backdrop {
+    background: rgb(17 27 21 / 0.55);
+  }
+
+  @media (min-width: 800px) {
+    .fiche {
+      inset: 0;
+      margin: auto;
+      width: min(60rem, 94vw);
+      max-height: 90dvh;
+      border-radius: var(--r-md);
+    }
+
+    .fiche[open] {
+      flex-direction: row;
+      animation: fondu 0.3s var(--ease);
+    }
+  }
+
+  @keyframes monte {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes fondu {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fiche[open] {
+      animation: none;
+    }
+  }
+
+  .fiche__fermer {
+    position: absolute;
+    top: var(--s-3);
+    right: var(--s-3);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ivoire);
+    box-shadow: var(--ombre-douce);
+    color: var(--encre);
+    cursor: pointer;
+  }
+
+  .fiche__fermer svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .fiche__photo {
+    flex: none;
+    height: 24dvh;
+    background: var(--sable);
+  }
+
+  @media (min-width: 800px) {
+    .fiche__photo {
+      height: auto;
+      width: 45%;
+    }
+  }
+
+  .fiche__corps {
+    flex: 1;
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    overflow-y: auto;
+  }
+
+  .fiche__nom {
+    font-size: 2.5rem;
+  }
+
+  .fiche__desc {
+    color: var(--gris);
+  }
+
+  .fiche__ligne {
+    position: sticky;
+    bottom: calc(var(--s-5) * -1);
+    margin: 0 calc(var(--s-5) * -1) calc(var(--s-5) * -1);
+    padding: var(--s-3) var(--s-5) var(--s-4);
+    background: var(--ivoire);
+    border-top: 1px solid var(--trait);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .fiche__ajouter {
+    flex: 1;
+    min-width: 14rem;
+  }
+
+  .fiche :global(.quantite) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+</style>

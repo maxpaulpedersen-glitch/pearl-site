@@ -6,9 +6,13 @@
  */
 import Base from '../layouts/Base.astro';
 import Hero from '../components/accueil/Hero.astro';
-import Raccourcis from '../components/accueil/Raccourcis.astro';
 import Occasions from '../components/accueil/Occasions.astro';
+import BouquetDuMoment from '../components/accueil/BouquetDuMoment.astro';
+import Signature from '../components/accueil/Signature.astro';
+import Avis from '../components/accueil/Avis.astro';
+import Abonnement from '../components/accueil/Abonnement.astro';
 import VenezNousVoir from '../components/accueil/VenezNousVoir.astro';
+import Newsletter from '../components/accueil/Newsletter.astro';
 import JsonLd from '../components/JsonLd.astro';
 import { grapheAccueil } from '../lib/jsonld';
 ---
@@ -22,9 +26,16 @@ import { grapheAccueil } from '../lib/jsonld';
   </Fragment>
 
   <Hero />
-  <Raccourcis />
   <Occasions />
+  <BouquetDuMoment />
+  <Signature />
+  <Avis />
+  <Abonnement />
   <VenezNousVoir />
+  <Newsletter />
 </Base>
 
-
+<script>
+  import '../scripts/taille';
+  import '../scripts/dessin';
+</script>

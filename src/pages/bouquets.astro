@@ -6,7 +6,7 @@
 import Base from '../layouts/Base.astro';
 import EnTetePage from '../components/EnTetePage.astro';
 import GrilleBouquets from '../components/bouquets/GrilleBouquets.astro';
-import Commande from '../components/bouquets/Commande.astro';
+import FicheExpress from '../components/bouquets/FicheExpress.astro';
 import Abonnement from '../components/accueil/Abonnement.astro';
 import { heureLimite } from '../data/commerce';
 ---
@@ -18,17 +18,17 @@ import { heureLimite } from '../data/commerce';
   <EnTetePage surtitre="Bouquets · Livraison à Genève">
     <Fragment slot="titre">Des bouquets pour <em>chaque occasion</em></Fragment>
     <p>
-      Choisissez l’occasion, puis la taille : chaque bouquet est composé à la main selon l’arrivage du jour.
+      Touchez un bouquet, choisissez la taille, c’est dans le panier. Chaque bouquet est composé à la main selon l’arrivage du jour.
     </p>
     <p>Commandé avant {heureLimite}, livré aujourd’hui à Genève.</p>
     <Fragment slot="actions">
       <a class="btn" href="#bouquets">Voir les bouquets</a>
-      <a class="btn btn--contour" href="#commande">Passer commande</a>
+      <button class="btn btn--contour avec-js" type="button" data-ouvrir-panier>Mon panier</button>
     </Fragment>
   </EnTetePage>
 
   <GrilleBouquets />
-  <Commande />
+  <FicheExpress />
   <Abonnement />
 </Base>
 
