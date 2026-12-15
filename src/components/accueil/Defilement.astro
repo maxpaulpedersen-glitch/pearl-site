@@ -21,7 +21,8 @@ const choix = [
 const total = String(choix.length).padStart(2, '0');
 ---
 
-<section class="defile" aria-label="Nos bouquets">
+<section class="defile" aria-label="Nos bouquets" data-defile style={`--n:${choix.length}`}>
+  <div class="defile__scene">
   {
     choix.map(({ b, paysage }, i) => (
       <article class="panneau sur-sombre" aria-labelledby={`panneau-${b.id}`}>
@@ -47,6 +48,7 @@ const total = String(choix.length).padStart(2, '0');
       </article>
     ))
   }
+  </div>
   <div class="defile__fin sur-sombre">
     <p>Tous nos bouquets sont composés à la main, chaque matin.</p>
     <a class="btn btn--clair" href="/bouquets">Voir tous les bouquets</a>
@@ -134,6 +136,42 @@ const total = String(choix.length).padStart(2, '0');
     color: var(--creme-titre);
   }
 
+  /* Avec JavaScript : les bouquets sont posés au même endroit, un seul visible à la fois, fondu entre deux.
+     (Sans JavaScript, ils restent empilés l'un après l'autre : tout fonctionne.) */
+  :global(html.js) .defile {
+    height: calc(var(--n) * 100vh + 100vh);
+    height: calc(var(--n) * 100svh + 100svh);
+    background: var(--vert-nuit);
+  }
+  :global(html.js) .defile__scene {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+  :global(html.js) .panneau {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.7s ease, visibility 0s linear 0.7s;
+  }
+  :global(html.js) .panneau.est-actif {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.7s ease;
+  }
+  :global(html.js) .defile__fin {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100vh;
+    height: 100svh;
+    align-content: center;
+  }
+
   @media (min-width: 900px) {
     .panneau__corps {
       padding-bottom: var(--s-8);
@@ -141,18 +179,42 @@ const total = String(choix.length).padStart(2, '0');
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .panneau__photo :global(img) {
-      animation: panneau-zoom linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 60%;
+    :global(html.js) .panneau .panneau__photo {
+      transform: scale(1.08);
+      transition: transform 5s ease-out;
     }
-    @keyframes panneau-zoom {
-      from {
-        transform: scale(1.12);
-      }
-      to {
-        transform: scale(1);
-      }
+    :global(html.js) .panneau.est-actif .panneau__photo {
+      transform: scale(1);
     }
   }
 </style>
+
+<script>
+  const defile = document.querySelector<HTMLElement>('[data-defile]');
+  if (defile) {
+    const panneaux = [...defile.querySelectorAll<HTMLElement>('.panneau')];
+    const fin = defile.querySelector<HTMLElement>('.defile__fin')!;
+    let courant = -1;
+    const maj = () => {
+      const haut = defile.getBoundingClientRect().top;
+      const vue = window.innerHeight;
+      // Avancement : un écran de hauteur par bouquet, puis un dernier écran pour la phrase de fin.
+      const i = Math.min(panneaux.length, Math.max(0, Math.floor(-haut / vue + 0.5)));
+      if (i === courant) return;
+      courant = i;
+      panneaux.forEach((p, k) => {
+        const actif = k === i;
+        p.classList.toggle('est-actif', actif);
+        p.inert = !actif;
+      });
+      const finActive = i >= panneaux.length;
+      fin.style.opacity = finActive ? '1' : '0';
+      fin.style.visibility = finActive ? 'visible' : 'hidden';
+      fin.inert = !finActive;
+    };
+    fin.style.transition = 'opacity 0.7s ease';
+    window.addEventListener('scroll', maj, { passive: true });
+    window.addEventListener('resize', maj);
+    maj();
+  }
+</script>
