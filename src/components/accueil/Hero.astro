@@ -1,283 +1,194 @@
 ---
 /**
- * Héros plein écran. Animations (toutes coupées si prefers-reduced-motion) :
- *  - photo : zoom arrière scale(1,14 → 1) sur 9 s ;
- *  - textes : montée en fondu décalée (0,4 / 0,6 / 0,85 / 1 s) ;
- *  - 7 pétales qui tombent (4 sur téléphone) ;
- *  - petite ligne animée sous « Nos boutiques ».
- * Tout est en CSS : rien à charger, rien ne bloque l'affichage.
- * Note Google, nombre d'avis et heure limite : à fournir par Pearl, dans src/data/commerce.ts.
+ * Vitrine d'accueil : peu de mots, une grande photo en arche (comme une vitrine de fleuriste),
+ * deux gros boutons et des raccourcis par occasion. Aucun texte à lire pour comprendre où cliquer.
+ * Les mots en italique du titre viennent de la police serif (Instrument Serif).
  */
 import Photo from '../Photo.astro';
-import { noteGoogle, nombreAvisGoogle, heureLimite } from '../../data/commerce';
+import { occasions } from '../../data/accueil';
 
-/**
- * Pétales : position horizontale (%), durée de chute (s), délai (s), taille (px), dérive horizontale,
- * amplitude du balancement (px), opacité, couleur. Les quatre premiers, répartis sur toute la largeur,
- * sont les seuls affichés sur téléphone.
- */
-const petales = [
-  { x: 12, t: 15, d: 1.4, s: 22, dx: 5, sw: 26, o: 0.85, c: 'var(--ivoire)' },
-  { x: 40, t: 19, d: 6.0, s: 18, dx: -4, sw: 20, o: 0.7, c: 'var(--creme-titre)' },
-  { x: 67, t: 13, d: 3.2, s: 26, dx: 6, sw: 30, o: 0.8, c: 'var(--ivoire)' },
-  { x: 91, t: 17, d: 8.6, s: 20, dx: -7, sw: 24, o: 0.75, c: 'var(--creme-titre)' },
-  { x: 26, t: 18, d: 10.8, s: 15, dx: 4, sw: 18, o: 0.65, c: 'var(--ivoire)' },
-  { x: 53, t: 14, d: 12.2, s: 24, dx: -5, sw: 28, o: 0.7, c: 'var(--creme-titre)' },
-  { x: 79, t: 20, d: 5.0, s: 17, dx: 5, sw: 22, o: 0.6, c: 'var(--ivoire)' },
-];
+const raccourcis = occasions.filter((o) => ['anniversaire', 'amour', 'merci', 'naissance'].includes(o.id));
 ---
 
-<section class="hero sur-sombre" aria-labelledby="titre-hero">
-  <div class="hero__photo">
-    <Photo id="hero" widths={[828, 1280, 1920, 2400]} sizes="100vw" priority />
-  </div>
-  <div class="hero__voile"></div>
+<section class="vitrine" aria-labelledby="titre-hero">
+  <div class="conteneur vitrine__grille">
+    <div class="vitrine__texte">
+      <p class="vitrine__surtitre">Fleuriste à Genève</p>
+      <h1 id="titre-hero">Des fleurs <em>fraîches</em>, composées à la main</h1>
 
-  <div class="hero__petales" aria-hidden="true">
-    <svg class="hero__defs" width="0" height="0" focusable="false">
-      <symbol id="petale" viewBox="0 0 24 28">
-        <path d="M12 1C19 7 23 15 17 23C14 27 9 27 7 23C1 15 5 7 12 1Z"></path>
-      </symbol>
-      <symbol id="etoile" viewBox="0 0 20 20">
-        <path d="M10 1.4l2.5 5.4 5.9.7-4.3 4.1 1.1 5.8L10 14.5 4.8 17.4l1.1-5.8L1.6 7.5l5.9-.7z"></path>
-      </symbol>
-    </svg>
-    {
-      petales.map((p) => (
-        <span
-          class="petale"
-          style={`--x:${p.x}%;--t:${p.t}s;--d:${p.d}s;--s:${p.s}px;--dx:${p.dx}cqw;--sw:${p.sw}px;--o:${p.o};--c:${p.c}`}
-        >
-          <svg viewBox="0 0 24 28" focusable="false">
-            <use href="#petale"></use>
-          </svg>
-        </span>
-      ))
-    }
-  </div>
+      <div class="vitrine__actions">
+        <a class="gros-bouton gros-bouton--plein" href="/bouquets">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21c0-5 0-8 0-11M12 10C12 6 9 4 6 4c0 4 2 6 6 6zM12 12c0-3 2-5 6-5 0 3-2 5-6 5z" /></svg>
+          Choisir un bouquet
+        </a>
+        <a class="gros-bouton gros-bouton--contour" href="#boutiques">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z" /></svg>
+          Nous trouver
+        </a>
+      </div>
 
-  <div class="conteneur hero__contenu">
-    <p class="surtitre hero__surtitre">Fleuriste à Genève · Eaux-Vives &amp; Plainpalais</p>
-    <h1 class="hero__titre" id="titre-hero">Les fleurs de Genève, <em>depuis un siècle</em></h1>
-    <div class="hero__actions">
-      <a class="btn btn--clair" href="/bouquets">Offrir un bouquet</a>
-      <a class="btn btn--contour-clair" href="/boutiques">Retrait en boutique</a>
-    </div>
-    <p class="hero__confiance">
-      <span class="hero__avis">
-        <span class="hero__etoiles" aria-hidden="true">
+      <div class="vitrine__raccourcis">
+        <p>Raccourcis</p>
+        <ul>
           {
-            [0, 1, 2, 3, 4].map(() => (
-              <svg viewBox="0 0 20 20" focusable="false">
-                <use href="#etoile" />
-              </svg>
+            raccourcis.map((o) => (
+              <li>
+                <a href={`/bouquets?occasion=${o.id}#bouquets`}>{o.nom}</a>
+              </li>
             ))
           }
-        </span>
-        <span>{noteGoogle}/5 sur {nombreAvisGoogle} avis Google</span>
-      </span>
-      <span class="hero__sep" aria-hidden="true"></span>
-      <span>Commandé avant {heureLimite}, livré aujourd’hui à Genève</span>
-    </p>
-  </div>
+        </ul>
+      </div>
+    </div>
 
-  <a class="hero__suite" href="#boutiques">
-    Nos boutiques
-    <span class="hero__trait" aria-hidden="true"></span>
-  </a>
+    <div class="vitrine__photo">
+      <Photo id="hero" widths={[640, 900, 1200, 1600]} sizes="(min-width: 900px) 46vw, 90vw" priority />
+    </div>
+  </div>
 </section>
 
 <style>
-  .hero {
-    position: relative;
-    isolation: isolate;
+  .vitrine {
+    background: var(--rose-pale);
+    padding-block: var(--s-6) var(--s-8);
     overflow: hidden;
+  }
+
+  .vitrine__grille {
     display: grid;
-    grid-template-rows: 1fr auto;
-    /* Plein écran sous l'en-tête ; sur téléphone, aussi au-dessus de la barre fixe du bas. */
-    min-height: max(36rem, calc(100svh - var(--header-h) - var(--barre-h) - env(safe-area-inset-bottom)));
-    background: var(--vert-profond);
-    color: var(--sur-sombre);
+    gap: var(--s-6);
+    align-items: center;
   }
 
-  @media (min-width: 900px) {
-    .hero {
-      min-height: max(40rem, calc(100svh - var(--header-h)));
-    }
-  }
-
-  /* — Photo : zoom arrière de 9 s — */
-  .hero__photo {
-    position: absolute;
-    inset: 0;
-    z-index: -3;
-  }
-
-  .hero__photo :global(img) {
-    transform-origin: 55% 65%;
-    will-change: transform;
-    animation: zoom 9s var(--ease) both;
-  }
-
-  @keyframes zoom {
-    from {
-      transform: scale(1.14);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-
-  /* Voile sombre : garde le texte lisible sur n'importe quelle photo. */
-  .hero__voile {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    background: rgb(17 27 21 / 0.63);
-  }
-
-  /* — Pétales — */
-  .hero__petales {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
+  /* Téléphone : la photo d'abord, comme on entre dans une boutique. */
+  .vitrine__photo {
+    order: -1;
+    aspect-ratio: 4 / 3.4;
+    border-radius: 999px 999px var(--r-md) var(--r-md);
     overflow: hidden;
-    pointer-events: none;
-    container-type: size; /* les unités cqh / cqw ci-dessous suivent la taille du héros */
+    background: var(--rose);
+    width: min(100%, 26rem);
+    justify-self: center;
+    box-shadow: 0 0 0 0.6rem var(--ivoire), 0 0 0 0.7rem var(--rose);
+    animation: arrive 1s var(--ease) both;
   }
 
-  .hero__defs {
-    position: absolute;
-  }
-
-  .petale {
-    position: absolute;
-    top: 0;
-    left: var(--x);
-    width: var(--s);
-    height: calc(var(--s) * 1.17);
-    color: var(--c);
-    opacity: 0;
-    will-change: transform, opacity;
-    animation: chute var(--t) linear var(--d) infinite;
-  }
-
-  .petale svg {
-    width: 100%;
-    height: 100%;
-    fill: currentColor;
-    animation: balancer 4.2s ease-in-out infinite alternate;
-  }
-
-  .petale:nth-child(odd) svg {
-    animation-duration: 5.4s;
-    animation-direction: alternate-reverse;
-  }
-
-  @keyframes chute {
-    0% {
-      transform: translate3d(0, -14cqh, 0);
-      opacity: 0;
-    }
-    8% {
-      opacity: var(--o);
-    }
-    90% {
-      opacity: var(--o);
-    }
-    100% {
-      transform: translate3d(var(--dx), 112cqh, 0);
-      opacity: 0;
-    }
-  }
-
-  @keyframes balancer {
-    from {
-      transform: translateX(calc(var(--sw) * -1)) rotate(-35deg);
-    }
-    to {
-      transform: translateX(var(--sw)) rotate(40deg);
-    }
-  }
-
-  @media (max-width: 639.98px) {
-    .petale:nth-of-type(n + 5) {
-      display: none;
-    }
-  }
-
-  /* — Contenu — */
-  .hero__contenu {
-    align-self: center;
+  .vitrine__texte {
     display: grid;
-    justify-items: start;
     gap: var(--s-5);
-    padding-block: var(--s-8) var(--s-6);
+    justify-items: center;
+    text-align: center;
   }
 
-  .hero__surtitre {
-    color: var(--or-clair);
+  .vitrine__surtitre {
+    font-size: var(--fs-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--feuille);
+  }
+
+  h1 {
+    font-size: clamp(2.75rem, 2rem + 3.6vw, 5.5rem);
+    line-height: 1.02;
+    max-width: 12ch;
+    text-wrap: balance;
+    animation: monter 0.9s var(--ease) 0.2s both;
+  }
+
+  h1 em {
+    color: var(--feuille);
+  }
+
+  .vitrine__actions {
+    display: grid;
+    gap: var(--s-3);
+    width: 100%;
+    max-width: 24rem;
     animation: monter 0.9s var(--ease) 0.4s both;
   }
 
-  .hero__titre {
-    max-width: 13ch;
-    font-size: var(--fs-display);
-    line-height: 1;
-    color: var(--ivoire);
+  .vitrine__raccourcis {
+    display: grid;
+    gap: var(--s-3);
+    justify-items: center;
     animation: monter 0.9s var(--ease) 0.6s both;
   }
 
-  .hero__titre em {
-    color: var(--creme-titre);
-  }
-
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-    margin-top: var(--s-2);
-    animation: monter 0.9s var(--ease) 0.85s both;
-  }
-
-  .hero__confiance {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-4);
+  .vitrine__raccourcis p {
     font-size: var(--fs-small);
-    color: var(--sur-sombre);
-    animation: monter 0.9s var(--ease) 1s both;
+    color: var(--gris);
   }
 
-  .hero__avis {
-    display: inline-flex;
-    align-items: center;
+  .vitrine__raccourcis ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--s-2);
   }
 
-  .hero__etoiles {
+  .vitrine__raccourcis a {
     display: inline-flex;
-    gap: 2px;
-    color: var(--or-clair);
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: var(--r-pill);
+    background: var(--ivoire);
+    border: 1.5px solid var(--rose);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--encre);
+    transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
   }
 
-  .hero__etoiles svg {
-    width: 1rem;
-    height: 1rem;
-    fill: currentColor;
+  @media (hover: hover) {
+    .vitrine__raccourcis a:hover {
+      background: var(--rose);
+      border-color: var(--feuille);
+    }
   }
 
-  .hero__sep {
-    width: 1px;
-    height: 1.1em;
-    background: var(--trait-sombre);
+  @media (min-width: 900px) {
+    .vitrine {
+      padding-block: var(--s-8);
+    }
+
+    .vitrine__grille {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--s-8);
+    }
+
+    .vitrine__photo {
+      order: 0;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+    }
+
+    .vitrine__texte {
+      justify-items: start;
+      text-align: left;
+    }
+
+    .vitrine__actions {
+      grid-template-columns: 1fr 1fr;
+      max-width: 34rem;
+    }
+
+    .vitrine__raccourcis {
+      justify-items: start;
+    }
+
+    .vitrine__raccourcis ul {
+      justify-content: flex-start;
+    }
   }
 
   @keyframes monter {
     from {
       opacity: 0;
-      transform: translateY(22px);
+      transform: translateY(18px);
     }
     to {
       opacity: 1;
@@ -285,85 +196,23 @@ const petales = [
     }
   }
 
-  @media (max-width: 639.98px) {
-    .hero__contenu {
-      padding-block: var(--s-7) var(--s-5);
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
     }
-
-    .hero__actions {
-      width: 100%;
-      flex-direction: column;
-    }
-
-    .hero__sep {
-      display: none;
-    }
-
-    .hero__confiance {
-      flex-direction: column;
-      align-items: flex-start;
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 
-  /* — « Nos boutiques » : lien vers la section, avec sa petite ligne qui file — */
-  .hero__suite {
-    display: grid;
-    justify-self: center;
-    justify-items: center;
-    gap: var(--s-2);
-    padding: var(--s-2) var(--s-5) var(--s-4);
-    font-size: var(--fs-eyebrow);
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--ivoire);
-    animation: monter 0.9s var(--ease) 1.2s both;
-  }
-
-  .hero__trait {
-    position: relative;
-    width: 1px;
-    height: 3.25rem;
-    overflow: hidden;
-    background: rgb(247 243 236 / 0.35);
-  }
-
-  .hero__trait::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--ivoire);
-    transform: translateY(-100%);
-    animation: filer 2.6s var(--ease) 1.6s infinite;
-  }
-
-  @keyframes filer {
-    0% {
-      transform: translateY(-100%);
-    }
-    55% {
-      transform: translateY(0);
-    }
-    100% {
-      transform: translateY(100%);
-    }
-  }
-
-  /* — Mouvement réduit : photo fixe, plus de pétales, textes affichés d'emblée — */
   @media (prefers-reduced-motion: reduce) {
-    .hero__photo :global(img) {
+    .vitrine__photo,
+    h1,
+    .vitrine__actions,
+    .vitrine__raccourcis {
       animation: none;
-      transform: none;
-    }
-
-    .hero__petales {
-      display: none;
-    }
-
-    .hero__trait::after {
-      animation: none;
-      transform: none;
     }
   }
 </style>

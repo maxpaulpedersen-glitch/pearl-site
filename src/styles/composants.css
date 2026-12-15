@@ -380,3 +380,50 @@ input[type='date'].champ__saisie {
     transform: none;
   }
 }
+
+/* — Gros boutons de l'accueil (refonte « vitrine ») : très grands, une icône, un seul mot-clé — */
+.gros-bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 3.75rem;
+  padding: 0.75rem 1.75rem;
+  border: 2px solid var(--feuille);
+  border-radius: var(--r-pill);
+  font-family: var(--font-texte);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.25s var(--ease);
+}
+
+.gros-bouton svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gros-bouton--plein {
+  background: var(--feuille);
+  color: var(--ivoire);
+}
+
+.gros-bouton--contour {
+  background: var(--ivoire);
+  color: var(--feuille);
+}
+
+@media (hover: hover) {
+  .gros-bouton:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ombre-douce);
+  }
+}

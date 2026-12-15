@@ -18,6 +18,11 @@
   --or-clair: #C9B78A;      /* or sur fond sombre */
   --creme-titre: #E4D6B2;   /* mots en italique sur photo */
 
+  /* Refonte accueil : touches de couleur « boutique de fleurs » (texte encre dessus : 14:1 et plus) */
+  --rose-pale: #F7E8E3;
+  --rose: #EFCFC8;
+  --feuille: #2F5D45;       /* vert feuille, boutons principaux de l'accueil (8:1 sur ivoire) */
+
   /* Ajouts au cahier des charges (contrastes vérifiés) */
   --sur-sombre: var(--ivoire);        /* texte principal sur fond sombre (15,9:1) */
   --sur-sombre-doux: #B9C2BB;         /* texte secondaire sur fond sombre (9,7:1) */

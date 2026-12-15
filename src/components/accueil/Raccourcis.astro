@@ -1,0 +1,98 @@
+---
+/**
+ * « Que cherchez-vous ? » : quatre grosses tuiles photo, un mot chacune. C'est le menu de l'accueil
+ * pour quelqu'un qui ne veut pas lire : on touche l'image, on arrive au bon endroit.
+ */
+import Photo from '../Photo.astro';
+import type { PhotoId } from '../../data/photos';
+
+const tuiles: { nom: string; href: string; photo: PhotoId }[] = [
+  { nom: 'Bouquets', href: '/bouquets', photo: 'bouquetPastel' },
+  { nom: 'Abonnements', href: '/abonnements', photo: 'abonnement' },
+  { nom: 'Mariages et événements', href: '/mariages-evenements', photo: 'evenementMariee' },
+  { nom: 'Commande et devis', href: '/contact', photo: 'bouquetChampetre' },
+];
+---
+
+<section class="section raccourcis" aria-labelledby="titre-raccourcis">
+  <div class="conteneur">
+    <h2 id="titre-raccourcis" data-reveal>Que <em>cherchez-vous</em>&nbsp;?</h2>
+    <ul class="raccourcis__liste">
+      {
+        tuiles.map((t, i) => (
+          <li data-reveal style={`--delai: ${(i % 2) * 0.1}s`}>
+            <a class="carte-photo" href={t.href}>
+              <span class="carte-photo__image">
+                <Photo id={t.photo} decorative widths={[400, 640, 900]} sizes="(min-width: 900px) 25vw, 50vw" />
+              </span>
+              <span class="carte-photo__nom">{t.nom}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .raccourcis h2 {
+    margin-bottom: var(--s-6);
+    text-align: center;
+  }
+
+  .raccourcis__liste {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 900px) {
+    .raccourcis__liste {
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--s-5);
+    }
+  }
+
+  .carte-photo {
+    display: grid;
+    gap: var(--s-3);
+    text-decoration: none;
+    color: var(--encre);
+  }
+
+  .carte-photo__image {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 999px 999px var(--r-md) var(--r-md);
+    background: var(--rose);
+    box-shadow: 0 0 0 0.35rem var(--ivoire), 0 0 0 0.45rem var(--rose);
+    margin: 0.5rem;
+  }
+
+  .carte-photo__image :global(img) {
+    transition: transform 0.9s var(--ease);
+  }
+
+  .carte-photo__nom {
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .carte-photo:focus-visible {
+    outline-offset: 6px;
+  }
+
+  @media (hover: hover) {
+    .carte-photo:hover .carte-photo__image :global(img) {
+      transform: scale(1.06);
+    }
+
+    .carte-photo:hover .carte-photo__nom {
+      color: var(--feuille);
+    }
+  }
+</style>
