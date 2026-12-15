@@ -24,26 +24,26 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Instrument Serif',
+      name: 'Bodoni Moda',
       cssVariable: '--font-serif',
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],
       options: {
         variants: [
-          { weight: 400, style: 'normal', src: ['./src/assets/fonts/instrument-serif-400.woff2'] },
-          { weight: 400, style: 'italic', src: ['./src/assets/fonts/instrument-serif-400-italic.woff2'] },
+          { weight: 400, style: 'normal', src: ['./src/assets/fonts/bodoni-moda-400.woff2'] },
+          { weight: 400, style: 'italic', src: ['./src/assets/fonts/bodoni-moda-400-italic.woff2'] },
         ],
       },
     },
     {
       provider: fontProviders.local(),
-      name: 'Figtree',
+      name: 'Inter Tight',
       cssVariable: '--font-texte',
       fallbacks: ['system-ui', '-apple-system', 'Segoe UI', 'Arial', 'sans-serif'],
       options: {
         variants: [
-          { weight: 400, style: 'normal', src: ['./src/assets/fonts/figtree-400.woff2'] },
-          { weight: 500, style: 'normal', src: ['./src/assets/fonts/figtree-500.woff2'] },
-          { weight: 600, style: 'normal', src: ['./src/assets/fonts/figtree-600.woff2'] },
+          { weight: 400, style: 'normal', src: ['./src/assets/fonts/inter-tight-400.woff2'] },
+          { weight: 500, style: 'normal', src: ['./src/assets/fonts/inter-tight-500.woff2'] },
+          { weight: 600, style: 'normal', src: ['./src/assets/fonts/inter-tight-600.woff2'] },
         ],
       },
     },

@@ -27,7 +27,7 @@ body {
   font-size: var(--fs-base);
   font-weight: 400;
   line-height: var(--lh-texte);
-  font-synthesis: none; /* jamais de faux gras / faux italique : Instrument Serif n'a que le 400 */
+  font-synthesis: none; /* jamais de faux gras / faux italique : Bodoni Moda est chargée en 400 seulement */
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

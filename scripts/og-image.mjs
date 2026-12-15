@@ -26,24 +26,24 @@ try {
 
 const chemin = (relatif) => fileURLToPath(new URL(relatif, import.meta.url));
 const photo = chemin('../src/assets/images/hero.jpg');
-const serif = chemin('../src/assets/fonts/instrument-serif-400.woff2');
-const serifItalique = chemin('../src/assets/fonts/instrument-serif-400-italic.woff2');
-const texte = chemin('../src/assets/fonts/figtree-500.woff2');
+const serif = chemin('../src/assets/fonts/bodoni-moda-400.woff2');
+const serifItalique = chemin('../src/assets/fonts/bodoni-moda-400-italic.woff2');
+const texte = chemin('../src/assets/fonts/inter-tight-500.woff2');
 const sortie = chemin('../public/og-pearl.jpg');
 
 const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><style>
-@font-face{font-family:"Instrument Serif";font-style:normal;src:url("file://${serif}")}
-@font-face{font-family:"Instrument Serif";font-style:italic;src:url("file://${serifItalique}")}
-@font-face{font-family:"Figtree";font-weight:500;src:url("file://${texte}")}
+@font-face{font-family:"Bodoni Moda";font-style:normal;src:url("file://${serif}")}
+@font-face{font-family:"Bodoni Moda";font-style:italic;src:url("file://${serifItalique}")}
+@font-face{font-family:"Inter Tight";font-weight:500;src:url("file://${texte}")}
 *{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;position:relative;overflow:hidden;background:#18261E}
 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
 .bandeau{position:absolute;left:0;top:0;bottom:0;width:560px;background:#111B15;opacity:.93}
 .texte{position:absolute;left:72px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center;gap:0}
-.surtitre{font:500 21px/1 "Figtree",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#C9B78A;margin-bottom:26px}
-.nom{font:400 190px/.92 "Instrument Serif",serif;color:#E4D6B2;letter-spacing:-.01em}
-.sous{font:italic 400 62px/1.05 "Instrument Serif",serif;color:#F7F3EC;margin-top:18px}
-.url{position:absolute;left:72px;bottom:48px;font:500 22px/1 "Figtree",sans-serif;letter-spacing:.04em;color:#C9B78A}
+.surtitre{font:500 21px/1 "Inter Tight",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#C9B78A;margin-bottom:26px}
+.nom{font:400 190px/.92 "Bodoni Moda",serif;color:#E4D6B2;letter-spacing:-.01em}
+.sous{font:italic 400 62px/1.05 "Bodoni Moda",serif;color:#F7F3EC;margin-top:18px}
+.url{position:absolute;left:72px;bottom:48px;font:500 22px/1 "Inter Tight",sans-serif;letter-spacing:.04em;color:#C9B78A}
 </style><body>
 <img src="file://${photo}" alt="">
 <div class="bandeau"></div>
