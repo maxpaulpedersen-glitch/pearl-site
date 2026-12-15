@@ -1,0 +1,131 @@
+---
+/**
+ * Bouquet du moment en trois tailles. « Généreux » est présélectionné et porte le badge « Le plus choisi ».
+ * Le bouton suit la taille choisie (« Commander le Pastel généreux »), via src/scripts/taille.ts.
+ * Sans JavaScript, c'est un formulaire GET ordinaire vers /bouquets?bouquet=pastel&taille=… : tout fonctionne.
+ * Les réassurances sont AVANT le bouton, comme demandé. Prix et heure limite : crochets à fournir.
+ */
+import Photo from '../Photo.astro';
+import Choix from '../Choix.astro';
+import Reassurances from '../Reassurances.astro';
+import { tailles } from '../../data/accueil';
+import { tarifs, heureLimite } from '../../data/commerce';
+
+const nom = 'Pastel';
+const optionsTailles = tailles.map((t) => ({
+  id: t.id,
+  titre: t.nom,
+  description: t.description,
+  prix: tarifs[t.id],
+  badge: t.badge,
+  defaut: t.defaut,
+  libelle: t.libelle,
+}));
+const tailleDefaut = tailles.find((t) => t.defaut) ?? tailles[0];
+
+---
+
+<section class="section fond-carte bouquet" aria-labelledby="titre-bouquet">
+  <div class="conteneur bouquet__grille">
+    <div class="bouquet__visuel" data-reveal>
+      <Photo
+        id="bouquetPastel"
+        widths={[480, 720, 1080, 1267]}
+        sizes="(min-width: 900px) 46vw, 100vw"
+      />
+    </div>
+
+    <div class="bouquet__contenu">
+      <p class="surtitre" data-reveal>Le bouquet du moment</p>
+      <h2 id="titre-bouquet" data-reveal style="--delai: 0.08s">Le {nom}, <em>tout en douceur</em></h2>
+      <p class="bouquet__texte" data-reveal style="--delai: 0.16s">
+        Un bouquet aux tons poudrés, composé à la main selon l’arrivage du jour.
+      </p>
+
+      <form
+        class="bouquet__form"
+        method="get"
+        action="/bouquets#commande"
+        data-choix-taille
+        data-reveal
+        style="--delai: 0.24s"
+      >
+        <input type="hidden" name="bouquet" value="pastel" />
+
+        <Choix nom="taille" legende="Choisissez la taille" options={optionsTailles} valeurParId />
+
+        <Reassurances />
+
+        <button class="btn bouquet__bouton" type="submit">
+          <span class="avec-js">Commander le {nom} <span data-taille-cible>{tailleDefaut.libelle}</span></span>
+          <span class="sans-js">Commander ce bouquet</span>
+        </button>
+        <p class="bouquet__delai">Commandé avant {heureLimite}, livré aujourd’hui à Genève.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bouquet__grille {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .bouquet__grille {
+      grid-template-columns: 0.9fr 1fr;
+      gap: var(--s-8);
+    }
+  }
+
+  .bouquet__visuel {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--sable);
+  }
+
+  @media (max-width: 899.98px) {
+    .bouquet__visuel {
+      aspect-ratio: 4 / 3.4;
+    }
+  }
+
+  .bouquet__contenu {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .bouquet__texte {
+    max-width: 34rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .bouquet__form {
+    width: 100%;
+    display: grid;
+    gap: var(--s-5);
+    margin-top: var(--s-3);
+  }
+
+  .bouquet__bouton {
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .bouquet__bouton {
+      width: auto;
+      justify-self: start;
+    }
+  }
+
+  .bouquet__delai {
+    margin-top: calc(var(--s-3) * -1);
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+</style>

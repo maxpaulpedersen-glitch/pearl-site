@@ -1,0 +1,200 @@
+---
+/**
+ * Page Bouquets : filtre par occasion (on choisit l'occasion AVANT le produit) puis grille de bouquets.
+ * Chaque bouquet a trois tailles, celle du milieu présélectionnée, et son bouton de commande.
+ * Le filtre et le bouton « Commander » sont pilotés par src/scripts/bouquets.ts ; sans JavaScript,
+ * tous les bouquets restent visibles et le bouton mène au formulaire de commande.
+ */
+import Photo from '../Photo.astro';
+import Choix from '../Choix.astro';
+import { bouquets } from '../../data/bouquets';
+import { occasions, tailles } from '../../data/accueil';
+import { tarifs } from '../../data/commerce';
+
+const optionsTailles = tailles.map((t) => ({
+  id: t.id,
+  titre: t.nom,
+  prix: tarifs[t.id],
+  defaut: t.defaut,
+  libelle: t.nom,
+}));
+const tailleDefaut = tailles.find((t) => t.defaut) ?? tailles[0];
+---
+
+<section class="section grille" id="bouquets" aria-labelledby="titre-grille" data-bouquets>
+  <div class="conteneur">
+    <div class="grille__entete">
+      <h2 id="titre-grille">Pour quelle <em>occasion</em>&nbsp;?</h2>
+      <nav aria-label="Filtrer les bouquets par occasion">
+        <ul class="filtres">
+          <li>
+            <a class="filtre" href="/bouquets#bouquets" data-filtre="" aria-current="true">Tous</a>
+          </li>
+          {
+            occasions.map((o) => (
+              <li>
+                <a class="filtre" href={`/bouquets?occasion=${o.id}#bouquets`} data-filtre={o.id} data-nom={o.nom}>
+                  {o.nom}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <p class="grille__compteur" data-compteur role="status">
+        {bouquets.length} bouquets
+      </p>
+    </div>
+
+    <ul class="cartes">
+      {
+        bouquets.map((b) => (
+          <li class="carte" data-bouquet-carte data-occasions={b.occasions.join(' ')}>
+            <div class="carte__photo">
+              <Photo
+                id={b.photo}
+                widths={[360, 540, 720, 1080]}
+                sizes="(min-width: 1000px) 30vw, (min-width: 640px) 46vw, 92vw"
+              />
+            </div>
+            <div class="carte__corps">
+              <h3 class="carte__nom">{b.nom}</h3>
+              <p class="carte__desc">{b.description}</p>
+              <div class="carte__tailles avec-js">
+                <Choix
+                  compact
+                  nom={`taille-${b.id}`}
+                  legende={`Taille du bouquet « ${b.nom} »`}
+                  legendeCachee
+                  options={optionsTailles}
+                />
+              </div>
+              <a class="btn carte__bouton" href="#commande" data-commander data-bouquet={b.id}>
+                <span>Commander<span class="avec-js"> · <span data-taille-cible>{tailleDefaut.nom}</span></span></span>
+                <span class="visually-hidden"> : {b.nom}</span>
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grille__entete {
+    display: grid;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+
+  /* — Filtre par occasion : pastilles qui passent à la ligne (rien n'est caché hors de l'écran) — */
+  .filtres {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .filtre {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.1rem;
+    border: 1.5px solid var(--trait);
+    border-radius: var(--r-pill);
+    background: var(--ivoire-carte);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+
+  .filtre[aria-current='true'] {
+    border-color: var(--vert-nuit);
+    background: var(--vert-nuit);
+    color: var(--ivoire);
+  }
+
+  @media (hover: hover) {
+    .filtre:not([aria-current='true']):hover {
+      border-color: var(--encre);
+    }
+  }
+
+  .grille__compteur {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  /* — Grille de bouquets : 1, 2 puis 3 colonnes — */
+  .cartes {
+    list-style: none;
+    display: grid;
+    gap: var(--s-7) var(--s-5);
+  }
+
+  @media (min-width: 640px) {
+    .cartes {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .cartes {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .carte {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .carte__photo {
+    aspect-ratio: 4 / 3.2;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--sable);
+  }
+
+  @media (min-width: 640px) {
+    .carte__photo {
+      aspect-ratio: 1 / 1;
+    }
+  }
+
+  .carte__corps {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .carte__nom {
+    font-size: 2rem;
+  }
+
+  .carte__desc {
+    color: var(--gris);
+    font-size: var(--fs-small);
+  }
+
+  .carte__tailles {
+    margin-top: auto;
+    padding-top: var(--s-2);
+  }
+
+  .carte__bouton {
+    width: 100%;
+  }
+
+  /* Sans JavaScript, le bouton mène simplement au formulaire : pas de pastille de taille à ajuster. */
+  :global(html:not(.js)) .carte__corps > .carte__desc {
+    margin-bottom: auto;
+  }
+</style>

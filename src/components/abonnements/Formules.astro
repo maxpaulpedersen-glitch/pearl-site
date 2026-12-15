@@ -1,0 +1,110 @@
+---
+/**
+ * Les trois formules d'abonnement : maison, bureau et cabinet, hôtel et restaurant.
+ * Un seul objectif par carte : « Choisir cette formule », qui présélectionne la formule dans le
+ * formulaire plus bas (src/scripts/abonnements.ts). Sans JavaScript, le bouton mène au formulaire.
+ * Prix et conditions : à fournir par Pearl, dans src/data/commerce.ts.
+ */
+import Reassurances from '../Reassurances.astro';
+import { formules } from '../../data/abonnements';
+import { prixAbonnement, conditionsAbonnement } from '../../data/commerce';
+---
+
+<section class="section formules" id="formules" aria-labelledby="titre-formules">
+  <div class="conteneur">
+    <header class="formules__entete">
+      <p class="surtitre" data-reveal>Nos formules</p>
+      <h2 id="titre-formules" data-reveal style="--delai: 0.08s">Pour la maison, le bureau, <em>l’hôtel</em></h2>
+    </header>
+
+    <ul class="formules__liste">
+      {
+        formules.map((f, i) => (
+          <li class="formule" data-reveal style={`--delai: ${i * 0.1}s`}>
+            <h3 class="formule__nom">{f.nom}</h3>
+            <p class="formule__desc">{f.description}</p>
+            <Reassurances liste={f.points} />
+            <p class="formule__prix">
+              {f.prix ? (
+                <>
+                  Dès CHF&nbsp;{prixAbonnement[f.prix]} par semaine
+                  <span class="formule__conditions">{conditionsAbonnement}</span>
+                </>
+              ) : (
+                <>Sur devis</>
+              )}
+            </p>
+            <a class="btn btn--contour formule__bouton" href="#formulaire" data-formule={f.id}>
+              {f.prix ? 'Choisir cette formule' : 'Demander un devis'}
+              <span class="visually-hidden"> : {f.nom}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .formules__entete {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    margin-bottom: var(--s-7);
+  }
+
+  .formules__liste {
+    list-style: none;
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  @media (min-width: 900px) {
+    .formules__liste {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .formule {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: var(--s-4);
+    padding: var(--s-6);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+  }
+
+  .formule__nom {
+    font-size: 2rem;
+  }
+
+  .formule__desc {
+    color: var(--gris);
+  }
+
+  .formule :global(.reassurances) {
+    align-content: start;
+  }
+
+  /* Même hauteur pour les trois : les filets de prix restent alignés, même pour « Sur devis ». */
+  .formule__prix {
+    display: grid;
+    align-content: start;
+    min-height: 4.75rem;
+    gap: var(--s-1);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--trait);
+    font-weight: 600;
+  }
+
+  .formule__conditions {
+    font-size: var(--fs-small);
+    font-weight: 400;
+    color: var(--gris);
+  }
+
+  .formule__bouton {
+    width: 100%;
+  }
+</style>

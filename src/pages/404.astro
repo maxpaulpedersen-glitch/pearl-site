@@ -1,0 +1,141 @@
+---
+/**
+ * Page introuvable (404). Vercel la sert automatiquement pour toute adresse inconnue (fichier dist/404.html).
+ * Elle renvoie vers l'accueil, les bouquets et les deux boutiques (avec leur état ouvert/fermé).
+ * Non indexée : le code HTTP 404 suffit, la balise noindex est une ceinture de sécurité.
+ */
+import Base from '../layouts/Base.astro';
+import StatutBoutique from '../components/StatutBoutique.astro';
+import { boutiques } from '../data/boutiques';
+---
+
+<Base
+  titre="Page introuvable | Pearl, fleuriste à Genève"
+  description="Cette page n’existe pas ou a changé d’adresse. Retrouvez les bouquets, les abonnements et les deux boutiques de Pearl à Genève."
+  noindex
+>
+  <section class="section introuvable" aria-labelledby="titre-404">
+    <div class="conteneur introuvable__contenu">
+      <p class="surtitre introuvable__a" style="--n: 0">Erreur 404</p>
+      <h1 id="titre-404" class="introuvable__a" style="--n: 1">Cette page <em>n’existe plus</em></h1>
+      <p class="introuvable__texte introuvable__a" style="--n: 2">
+        L’adresse a peut-être changé : notre site vient d’être refait. Retrouvez nos bouquets, ou passez nous
+        voir en boutique.
+      </p>
+      <div class="introuvable__actions introuvable__a" style="--n: 3">
+        <a class="btn" href="/">Retour à l’accueil</a>
+        <a class="btn btn--contour" href="/bouquets">Voir les bouquets</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="fond-sable section introuvable-boutiques" aria-labelledby="titre-404-boutiques">
+    <div class="conteneur">
+      <h2 id="titre-404-boutiques" data-reveal>Nos deux <em>boutiques</em></h2>
+      <ul class="introuvable-boutiques__liste">
+        {
+          boutiques.map((b, i) => (
+            <li class="boutique-carte" data-reveal style={`--delai: ${0.08 + i * 0.08}s`}>
+              <p class="surtitre">{b.surtitre}</p>
+              <h3>{b.nom}</h3>
+              <StatutBoutique boutique={b} />
+              <address>
+                {b.adresse.rue}
+                <br />
+                {b.adresse.codePostal} {b.adresse.ville}
+              </address>
+              <div class="boutique-carte__actions">
+                <a class="btn" href={b.telephone.href}>
+                  Appeler<span class="visually-hidden"> {b.nom}, {b.telephone.affichage}</span>
+                </a>
+                <a class="btn btn--contour" href={`/boutiques#${b.id}`}>
+                  Voir la boutique<span class="visually-hidden"> {b.nom}</span>
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .introuvable {
+    padding-block: var(--s-9) var(--s-8);
+  }
+
+  .introuvable__contenu {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .introuvable__texte {
+    max-width: 34rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .introuvable__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-3);
+  }
+
+  /* Montée en fondu à l'ouverture (coupée en mouvement réduit par base.css). */
+  .introuvable__a {
+    animation: introuvable-monter 0.8s var(--ease) both;
+    animation-delay: calc(var(--n, 0) * 0.09s);
+  }
+
+  @keyframes introuvable-monter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .introuvable-boutiques h2 {
+    margin-bottom: var(--s-6);
+  }
+
+  .introuvable-boutiques__liste {
+    display: grid;
+    gap: var(--s-5);
+    list-style: none;
+  }
+
+  @media (min-width: 760px) {
+    .introuvable-boutiques__liste {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .boutique-carte {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--s-2);
+    padding: var(--s-6);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+  }
+
+  .boutique-carte address {
+    margin-top: var(--s-2);
+  }
+
+  .boutique-carte__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+</style>

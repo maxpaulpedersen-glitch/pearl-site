@@ -1,0 +1,100 @@
+---
+/**
+ * Réalisations : cinq photos en trois colonnes (une grande à gauche, deux plus petites dans chacune des
+ * autres), les colonnes ont la même hauteur. Photos provisoires (banque d'images), à remplacer par
+ * celles de Pearl : voir CREDITS.md. Les photos portent un texte alternatif descriptif (src/data/photos.ts).
+ */
+import Photo from '../Photo.astro';
+---
+
+<section class="section galerie" id="realisations" aria-labelledby="titre-galerie">
+  <div class="conteneur">
+    <header class="galerie__entete">
+      <p class="surtitre" data-reveal>Réalisations</p>
+      <h2 id="titre-galerie" data-reveal style="--delai: 0.08s">Une <em>ambiance</em> pour chaque lieu</h2>
+    </header>
+
+    <div class="galerie__grille">
+      <figure class="galerie__photo galerie__photo--haute" data-reveal>
+        <Photo id="evenementArcheAutomne" widths={[480, 720, 1000]} sizes="(min-width: 900px) 33vw, 50vw" />
+      </figure>
+      <figure class="galerie__photo" data-reveal style="--delai: 0.08s">
+        <Photo id="evenementTable" widths={[480, 720, 1000]} sizes="(min-width: 900px) 33vw, 50vw" />
+      </figure>
+      <figure class="galerie__photo" data-reveal style="--delai: 0.16s">
+        <Photo id="evenementCentre" widths={[480, 720, 1000]} sizes="(min-width: 900px) 33vw, 50vw" />
+      </figure>
+      <figure class="galerie__photo" data-reveal style="--delai: 0.08s">
+        <Photo id="evenementMariee" widths={[480, 720, 1000]} sizes="(min-width: 900px) 33vw, 50vw" />
+      </figure>
+      <figure class="galerie__photo" data-reveal style="--delai: 0.16s">
+        <Photo id="evenementTableBlanche" widths={[480, 720, 1000]} sizes="(min-width: 900px) 33vw, 50vw" />
+      </figure>
+    </div>
+
+    <p class="galerie__cta" data-reveal>
+      <a class="btn" href="#devis">Demander un devis</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .galerie__entete {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    margin-bottom: var(--s-7);
+  }
+
+  /* Téléphone et tablette : deux colonnes, la grande photo occupe deux rangées. */
+  .galerie__grille {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-3);
+  }
+
+  .galerie__photo {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--sable);
+    aspect-ratio: 3 / 2;
+  }
+
+  /* La grande photo prend la hauteur des deux rangées sans l'imposer : l'image est posée par-dessus. */
+  .galerie__photo--haute {
+    position: relative;
+    grid-row: span 2;
+    aspect-ratio: auto;
+  }
+
+  .galerie__photo--haute :global(img) {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Les deux dernières photos se partagent la rangée du bas. */
+  @media (min-width: 640px) {
+    .galerie__grille {
+      gap: var(--s-4);
+    }
+  }
+
+  /* Ordinateur : trois colonnes de même hauteur. */
+  @media (min-width: 900px) {
+    .galerie__grille {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: var(--s-5);
+    }
+
+    .galerie__photo--haute {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+  }
+
+  .galerie__cta {
+    margin-top: var(--s-7);
+  }
+</style>

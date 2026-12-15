@@ -1,0 +1,41 @@
+---
+/**
+ * Abonnements : un bouquet de saison chez soi, au bureau ou à l'hôtel, à un rythme choisi.
+ * Un seul objectif : « Démarrer mon abonnement » (formulaire en bas de page).
+ */
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import Formules from '../components/abonnements/Formules.astro';
+import Etapes from '../components/Etapes.astro';
+import DemandeAbonnement from '../components/abonnements/DemandeAbonnement.astro';
+import { etapesAbonnement } from '../data/abonnements';
+import { prixAbonnement, conditionsAbonnement } from '../data/commerce';
+---
+
+<Base
+  titre="Abonnement fleurs à Genève, maison et bureau | Pearl"
+  description="Abonnement floral Pearl à Genève : un bouquet de saison chaque semaine pour la maison, le bureau, l’hôtel ou le restaurant. Livraison ou retrait en boutique."
+>
+  <EnTetePage surtitre="Abonnements floraux" photo="abonnement" largeurs={[480, 720, 1080, 1268]}>
+    <Fragment slot="titre">Des fleurs fraîches <em>chaque semaine</em></Fragment>
+    <p>
+      Un bouquet de saison à la maison, au bureau ou à l’hôtel, composé à la main et livré à votre rythme. Vous
+      choisissez, on s’occupe du reste.
+    </p>
+    <p>Dès CHF&nbsp;{prixAbonnement.maison} par semaine, {conditionsAbonnement}</p>
+    <Fragment slot="actions">
+      <a class="btn" href="#formulaire">Démarrer mon abonnement</a>
+      <a class="btn btn--contour" href="#formules">Voir les formules</a>
+    </Fragment>
+  </EnTetePage>
+
+  <Formules />
+  <Etapes id="titre-etapes-abonnement" surtitre="Comment ça marche" etapes={etapesAbonnement}>
+    <Fragment slot="titre">Simple comme <em>trois étapes</em></Fragment>
+  </Etapes>
+  <DemandeAbonnement />
+</Base>
+
+<script>
+  import '../scripts/abonnements';
+</script>

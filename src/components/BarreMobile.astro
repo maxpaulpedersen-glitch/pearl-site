@@ -1,0 +1,111 @@
+---
+import { boutiques } from '../data/boutiques';
+import { ctaCommander } from '../data/navigation';
+---
+
+<!--
+  Barre fixe « Appeler / Commander », téléphone et tablette uniquement.
+  Deux boutiques = deux numéros : « Appeler » ouvre un petit choix (API Popover du navigateur,
+  sans JavaScript). Chaque numéro est un vrai lien tel:.
+-->
+<nav class="barre" aria-label="Actions rapides">
+  <button class="btn btn--contour" type="button" popovertarget="choix-appel">Appeler</button>
+  <a class="btn" href={ctaCommander.href}>{ctaCommander.libelle}</a>
+
+  <div class="choix-appel" id="choix-appel" popover>
+    <p class="choix-appel__titre">Appeler une boutique</p>
+    <ul>
+      {
+        boutiques.map((b) => (
+          <li>
+            <a href={b.telephone.href}>
+              <span class="choix-appel__nom">{b.quartier}</span>
+              <span class="choix-appel__numero">{b.telephone.affichage}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .barre {
+    display: none;
+  }
+
+  @media (max-width: 899.98px) {
+    .barre {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 60;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-3);
+      height: calc(var(--barre-h) + env(safe-area-inset-bottom));
+      padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
+      background: var(--ivoire);
+      border-top: 1px solid var(--trait);
+    }
+
+    /* Le contenu de la page ne passe jamais sous la barre… */
+    :global(body) {
+      padding-bottom: calc(var(--barre-h) + env(safe-area-inset-bottom));
+    }
+
+    /* …et un élément qui reçoit le focus au clavier (Tab) est amené au-dessus d'elle, pas derrière. */
+    :global(html) {
+      scroll-padding-bottom: calc(var(--barre-h) + env(safe-area-inset-bottom) + 1rem);
+    }
+
+    /* Ne règle `display` que pour l'état ouvert : le navigateur masque le reste. */
+    .choix-appel:popover-open {
+      position: fixed;
+      inset: auto var(--gutter) calc(var(--barre-h) + env(safe-area-inset-bottom) + var(--s-3)) var(--gutter);
+      margin: 0 auto;
+      width: auto;
+      max-width: 26rem;
+      height: auto;
+      padding: var(--s-5);
+      border: 1px solid var(--trait);
+      border-radius: var(--r-md);
+      background: var(--ivoire-carte);
+      color: var(--encre);
+      box-shadow: var(--ombre-douce);
+    }
+
+    .choix-appel__titre {
+      margin-bottom: var(--s-3);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .choix-appel ul {
+      list-style: none;
+      display: grid;
+      gap: var(--s-2);
+    }
+
+    .choix-appel a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      min-height: 3.25rem;
+      padding: 0 var(--s-4);
+      border: 1px solid var(--trait);
+      border-radius: var(--r-md);
+      background: var(--ivoire);
+      text-decoration: none;
+    }
+
+    .choix-appel__nom {
+      font-weight: 600;
+    }
+
+    .choix-appel__numero {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+</style>

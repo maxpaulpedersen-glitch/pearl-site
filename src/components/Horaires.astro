@@ -1,0 +1,24 @@
+---
+import type { Boutique } from '../data/boutiques';
+import { SEMAINE, formatJournee, majuscule } from '../lib/horaires';
+
+interface Props {
+  boutique: Boutique;
+}
+const { boutique } = Astro.props;
+---
+
+<!-- La ligne du jour passe en gras (aria-current="date") via src/scripts/statut.ts. -->
+<table class="horaires">
+  <caption class="visually-hidden">Horaires d’ouverture de {boutique.nom}</caption>
+  <tbody>
+    {
+      SEMAINE.map((jour) => (
+        <tr data-jour={jour}>
+          <th scope="row">{majuscule(jour)}</th>
+          <td>{formatJournee(boutique.horaires[jour])}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

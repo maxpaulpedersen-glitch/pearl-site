@@ -1,0 +1,7 @@
+# Pearl, fleuriste à Genève
+# Tout le site est ouvert aux moteurs de recherche. La page de remerciements (/merci) et la page 404 portent
+# « noindex » dans leur code : on ne les bloque pas ici, sinon les moteurs ne pourraient pas lire ce « noindex ».
+User-agent: *
+Allow: /
+
+Sitemap: https://pearl-fleuriste.com/sitemap.xml

@@ -1,0 +1,41 @@
+---
+/**
+ * Accueil : la page la plus importante du site. Un seul objectif par section, « Commander » toujours à portée.
+ * Ordre (cahier des charges) : héros → occasions → bouquet du moment (3 tailles) → signature Pearl →
+ * avis Google → abonnement → boutiques → newsletter → pied de page (dans le gabarit).
+ */
+import Base from '../layouts/Base.astro';
+import Hero from '../components/accueil/Hero.astro';
+import Occasions from '../components/accueil/Occasions.astro';
+import BouquetDuMoment from '../components/accueil/BouquetDuMoment.astro';
+import Signature from '../components/accueil/Signature.astro';
+import Avis from '../components/accueil/Avis.astro';
+import Abonnement from '../components/accueil/Abonnement.astro';
+import VenezNousVoir from '../components/accueil/VenezNousVoir.astro';
+import Newsletter from '../components/accueil/Newsletter.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { grapheAccueil } from '../lib/jsonld';
+---
+
+<Base
+  titre="Fleuriste à Genève, livraison de fleurs | Pearl"
+  description="Pearl, fleuriste à Genève (Eaux-Vives et Plainpalais) : bouquets composés à la main, livraison le jour même, retrait en boutique, abonnements floraux."
+>
+  <Fragment slot="head">
+    <JsonLd donnees={grapheAccueil(Astro.site!)} />
+  </Fragment>
+
+  <Hero />
+  <Occasions />
+  <BouquetDuMoment />
+  <Signature />
+  <Avis />
+  <Abonnement />
+  <VenezNousVoir />
+  <Newsletter />
+</Base>
+
+<script>
+  import '../scripts/taille';
+  import '../scripts/dessin';
+</script>

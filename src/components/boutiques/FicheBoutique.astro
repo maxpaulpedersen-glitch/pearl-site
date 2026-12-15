@@ -1,0 +1,154 @@
+---
+/**
+ * Fiche détaillée d'une boutique : photo, présentation, ouvert/fermé en direct (heure de Genève),
+ * horaires, adresse, boutons Appeler / Itinéraire / E-mail, puis la carte Google en pleine largeur.
+ * Données : src/data/boutiques.ts (source unique). `inverse` place la photo à droite sur ordinateur.
+ */
+import { adresseLigne, type Boutique } from '../../data/boutiques';
+import type { PhotoId } from '../../data/photos';
+import Photo from '../Photo.astro';
+import CarteGoogle from '../CarteGoogle.astro';
+import StatutBoutique from '../StatutBoutique.astro';
+import Horaires from '../Horaires.astro';
+
+interface Props {
+  boutique: Boutique;
+  photo: PhotoId;
+  inverse?: boolean;
+  /** Fond sable plutôt qu'ivoire : alterne d'une fiche à l'autre. */
+  sable?: boolean;
+}
+
+const { boutique: b, photo, inverse = false, sable = false } = Astro.props;
+const itineraire = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(b.maps.requete)}`;
+---
+
+<section class:list={['section', 'fiche', { 'fond-sable': sable, 'fiche--inverse': inverse }]} id={b.id} aria-labelledby={`titre-${b.id}`}>
+  <div class="conteneur">
+    <div class="fiche__haut">
+      <div class="fiche__visuel" data-reveal>
+        <Photo id={photo} widths={[480, 720, 1080, 1440]} sizes="(min-width: 900px) 46vw, 100vw" />
+      </div>
+
+      <div class="fiche__texte">
+        <p class="surtitre" data-reveal>{b.surtitre}</p>
+        <h2 id={`titre-${b.id}`} data-reveal style="--delai: 0.08s">{b.nom}</h2>
+        <p class="fiche__accroche" data-reveal style="--delai: 0.14s">
+          {b.accroche}.{b.surface && ` Une boutique de ${b.surface}.`}
+        </p>
+
+        <div class="fiche__horaires" data-reveal style="--delai: 0.18s">
+          <StatutBoutique boutique={b} />
+          <Horaires boutique={b} />
+        </div>
+
+        <address class="fiche__adresse" data-reveal style="--delai: 0.22s">
+          {adresseLigne(b)}
+          <br />
+          <a href={b.telephone.href}>{b.telephone.affichage}</a>
+          ·
+          <a href={`mailto:${b.email}`}>{b.email}</a>
+        </address>
+
+        <div class="fiche__actions" data-reveal style="--delai: 0.26s">
+          <a class="btn" href={b.telephone.href}>
+            Appeler<span class="visually-hidden"> {b.nom}, {b.telephone.affichage}</span>
+          </a>
+          <a class="btn btn--contour" href={itineraire} target="_blank" rel="noopener noreferrer">
+            Itinéraire<span class="visually-hidden"> vers {b.nom} (s’ouvre dans un nouvel onglet)</span>
+          </a>
+          <a class="btn btn--contour" href={`mailto:${b.email}`}>
+            E-mail<span class="visually-hidden"> à {b.nom}</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="fiche__carte" data-reveal>
+      <CarteGoogle boutique={b} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .fiche__haut {
+    display: grid;
+    gap: var(--s-6);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .fiche__haut {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--s-8);
+    }
+
+    .fiche--inverse .fiche__visuel {
+      order: 2;
+    }
+  }
+
+  .fiche__visuel {
+    aspect-ratio: 4 / 3.2;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--sable);
+  }
+
+  @media (min-width: 900px) {
+    .fiche__visuel {
+      aspect-ratio: 4 / 4.4;
+    }
+  }
+
+  .fiche__texte {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .fiche__accroche {
+    max-width: 32rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .fiche__horaires {
+    display: grid;
+    gap: var(--s-3);
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  .fiche__adresse {
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1.7;
+  }
+
+  .fiche__adresse a {
+    display: inline-block;
+    font-weight: 400;
+  }
+
+  .fiche__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  .fiche__carte {
+    aspect-ratio: 4 / 3;
+    margin-top: var(--s-7);
+    overflow: hidden;
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+  }
+
+  @media (min-width: 700px) {
+    .fiche__carte {
+      aspect-ratio: 21 / 9;
+    }
+  }
+</style>

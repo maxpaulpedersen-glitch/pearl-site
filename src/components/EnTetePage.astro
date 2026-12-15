@@ -1,0 +1,119 @@
+---
+/**
+ * En-tête commun des pages intérieures : surtitre, titre (h1), introduction, boutons, photo facultative.
+ * Le titre se passe dans le slot « titre » pour pouvoir mettre un mot en italique : <em>…</em>.
+ * Les éléments montent doucement à l'ouverture (animation CSS, coupée en mouvement réduit) : pas d'attente
+ * du défilement, le titre est visible tout de suite.
+ */
+import Photo from './Photo.astro';
+import type { PhotoId } from '../data/photos';
+
+interface Props {
+  surtitre: string;
+  photo?: PhotoId;
+  /** Largeurs de la photo (ne pas dépasser le fichier d'origine). */
+  largeurs?: number[];
+}
+
+const { surtitre, photo, largeurs = [480, 720, 1080, 1440] } = Astro.props;
+---
+
+<header class:list={['entete', { 'entete--photo': photo }]}>
+  <div class="conteneur entete__grille">
+    <div class="entete__texte">
+      <p class="surtitre entete__a" style="--n: 0">{surtitre}</p>
+      <h1 class="entete__a" style="--n: 1"><slot name="titre" /></h1>
+      <div class="entete__intro entete__a" style="--n: 2"><slot /></div>
+      <div class="entete__actions entete__a" style="--n: 3"><slot name="actions" /></div>
+    </div>
+    {
+      photo && (
+        <div class="entete__visuel entete__a" style="--n: 2">
+          <Photo id={photo} widths={largeurs} sizes="(min-width: 900px) 44vw, 100vw" eager />
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .entete {
+    padding-block: var(--s-8) var(--s-7);
+  }
+
+  @media (min-width: 900px) {
+    .entete {
+      padding-block: var(--s-9) var(--s-8);
+    }
+  }
+
+  .entete__grille {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .entete--photo .entete__grille {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--s-8);
+    }
+  }
+
+  .entete__texte {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .entete__intro {
+    max-width: 36rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .entete__intro :global(p + p) {
+    margin-top: var(--s-3);
+  }
+
+  .entete__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+
+  .entete__actions:empty {
+    display: none;
+  }
+
+  .entete__visuel {
+    aspect-ratio: 4 / 3.4;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--sable);
+  }
+
+  @media (min-width: 900px) {
+    .entete__visuel {
+      aspect-ratio: 4 / 4.6;
+    }
+  }
+
+  /* Montée en fondu, échelonnée (--n = rang de l'élément). */
+  .entete__a {
+    animation: entete-monter 0.8s var(--ease) both;
+    animation-delay: calc(var(--n, 0) * 0.09s);
+  }
+
+  @keyframes entete-monter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

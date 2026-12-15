@@ -1,0 +1,228 @@
+---
+/**
+ * Formulaire de demande d'abonnement. Pas de paiement en ligne : Pearl reçoit la demande, confirme le
+ * prix et la première livraison par téléphone ou par e-mail (à valider avec Pearl, voir PLACEHOLDERS.md).
+ * La formule se présélectionne depuis les cartes plus haut (src/scripts/abonnements.ts) ou depuis
+ * l'adresse (?formule=bureau). Les blocs « livraison » / « retrait » et « organisation » s'affichent
+ * selon les choix (src/scripts/champs.ts).
+ */
+import Form from '../Form.astro';
+import Champ from '../Champ.astro';
+import Choix from '../Choix.astro';
+import Reassurances from '../Reassurances.astro';
+import { formules, rythmes } from '../../data/abonnements';
+import { boutiques } from '../../data/boutiques';
+import { tailles } from '../../data/accueil';
+import { tarifs, prixAbonnement, conditionsAbonnement, tarifLivraison } from '../../data/commerce';
+
+const descriptionsFormules: Record<string, string> = {
+  maison: 'Chez vous, à Genève',
+  bureau: 'Accueil, salle d’attente',
+  'hotel-restaurant': 'Sur devis',
+};
+const optionsFormules = formules.map((f) => ({
+  id: f.id,
+  titre: f.nom,
+  description: descriptionsFormules[f.id],
+  prix: f.prix ? prixAbonnement[f.prix] : undefined,
+  defaut: f.id === 'maison',
+}));
+const optionsTailles = tailles.map((t) => ({
+  id: t.id,
+  titre: t.nom,
+  description: t.description,
+  prix: tarifs[t.id],
+  badge: t.badge,
+  defaut: t.defaut,
+}));
+const optionsRythmes = rythmes.map((r) => ({ id: r.id, titre: r.nom, description: r.description, defaut: r.defaut }));
+const optionsReception = [
+  { id: 'livraison', titre: 'Livraison à Genève', description: `Tarif : ${tarifLivraison}`, defaut: true },
+  { id: 'retrait', titre: 'Retrait en boutique', description: 'Gratuit' },
+];
+const optionsBoutiques = boutiques.map((b) => ({ valeur: b.nom, texte: `${b.nom}, ${b.adresse.rue}` }));
+---
+
+<section class="section fond-sable demande" id="formulaire" aria-labelledby="titre-demande">
+  <div class="conteneur demande__grille">
+    <div class="demande__intro">
+      <p class="surtitre" data-reveal>Démarrer mon abonnement</p>
+      <h2 id="titre-demande" data-reveal style="--delai: 0.08s">
+        Dites-nous <em>ce qui vous ferait plaisir</em>
+      </h2>
+      <p class="demande__texte" data-reveal style="--delai: 0.16s">
+        Choisissez la formule, la taille et le rythme : nous revenons vers vous pour confirmer le prix et la date de la
+        première livraison.
+      </p>
+      <p class="demande__tel" data-reveal style="--delai: 0.22s">
+        Une question avant de vous lancer ?
+        {
+          boutiques.map((b, i) => (
+            <>
+              {i > 0 ? ' · ' : ' '}
+              <a href={b.telephone.href}>
+                {b.quartier} {b.telephone.affichage}
+              </a>
+            </>
+          ))
+        }
+      </p>
+    </div>
+
+    <div class="demande__formulaire" data-reveal style="--delai: 0.12s">
+      <Form id="form-abonnement" sujet="Demande d’abonnement floral" bouton="Démarrer mon abonnement" merci="abonnement">
+        <fieldset class="groupe">
+          <legend class="groupe__titre">1. Votre abonnement</legend>
+          <Choix nom="formule" legende="Formule" options={optionsFormules} param="formule" requis />
+
+          <div data-si="formule:maison,bureau">
+            <Choix nom="taille" legende="Taille du bouquet" options={optionsTailles} param="taille" requis />
+          </div>
+
+          <Choix nom="rythme" legende="Rythme" options={optionsRythmes} param="rythme" requis />
+          <p class="demande__recap avec-js" data-recap role="status"></p>
+        </fieldset>
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">2. Livraison ou retrait</legend>
+          <Choix
+            nom="reception"
+            legende="Comment souhaitez-vous recevoir vos bouquets ?"
+            legendeCachee
+            options={optionsReception}
+            colonnes={2}
+            requis
+          />
+
+          <div class="grille-champs" data-si="reception:livraison">
+            <p class="demande__si sans-js champ--pleine">À remplir seulement si vous choisissez la livraison :</p>
+            <Champ id="abo-adresse" nom="adresse_livraison" etiquette="Adresse de livraison" autocomplete="off" requisSiVisible pleine />
+            <Champ id="abo-npa" nom="npa_localite" etiquette="Code postal et localité" autocomplete="off" requisSiVisible />
+            <Champ id="abo-acces" nom="acces" etiquette="Étage, code, interphone" autocomplete="off" />
+          </div>
+
+          <div class="grille-champs" data-si="reception:retrait">
+            <Champ
+              id="abo-boutique"
+              nom="boutique_retrait"
+              etiquette="Boutique de retrait"
+              options={optionsBoutiques}
+              vide="Choisir une boutique"
+              requisSiVisible
+              pleine
+            />
+          </div>
+
+          <div class="grille-champs">
+            <Champ id="abo-date" nom="date_souhaitee" etiquette="Premier bouquet souhaité le" type="date" minAujourdhui requis />
+            <Champ id="abo-moment" nom="moment_souhaite" etiquette="Moment de la journée" placeholder="Matin, après-midi…" autocomplete="off" />
+          </div>
+        </fieldset>
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">3. Vos préférences</legend>
+          <Champ
+            id="abo-message"
+            nom="message"
+            etiquette="Couleurs, fleurs préférées, allergies…"
+            lignes={3}
+            aide="Pour un hôtel ou un restaurant, décrivez le lieu et le style recherché."
+          />
+        </fieldset>
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">4. Vos coordonnées</legend>
+          <div class="grille-champs">
+            <Champ id="abo-nom" nom="nom" etiquette="Prénom et nom" autocomplete="name" requis pleine />
+            <div class="champ--pleine" data-si="formule:bureau,hotel-restaurant">
+              <Champ id="abo-organisation" nom="organisation" etiquette="Entreprise, cabinet ou établissement" autocomplete="organization" requisSiVisible />
+            </div>
+            <Champ id="abo-tel" nom="telephone" etiquette="Téléphone" type="tel" inputmode="tel" autocomplete="tel" requis />
+            <Champ id="abo-email" nom="email" etiquette="E-mail" type="email" inputmode="email" autocomplete="email" requis />
+          </div>
+        </fieldset>
+
+        <div slot="avant-envoi" class="demande__avant">
+          <Reassurances />
+          <p class="demande__conditions">Conditions de l’abonnement : {conditionsAbonnement}</p>
+        </div>
+      </Form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .demande__grille {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+
+  @media (min-width: 1000px) {
+    .demande__grille {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: var(--s-8);
+    }
+
+    .demande__intro {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-6));
+    }
+  }
+
+  .demande__intro {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .demande__texte {
+    max-width: 30rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .demande__tel {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .demande__formulaire {
+    padding: var(--s-5);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+  }
+
+  @media (min-width: 640px) {
+    .demande__formulaire {
+      padding: var(--s-7);
+    }
+  }
+
+  .demande__formulaire :global(.formulaire__corps) {
+    gap: var(--s-7);
+  }
+
+  .demande__recap {
+    min-height: 1.5em;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--or-texte);
+  }
+
+  .demande__recap:empty {
+    display: none;
+  }
+
+  .demande__si,
+  .demande__conditions {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .demande__avant {
+    display: grid;
+    gap: var(--s-3);
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+/**
+ * « Pour quelle occasion ? » : on commande d'abord par occasion, avant le produit.
+ * Six tuiles photo, chacune mène à /bouquets?occasion=… (la page Bouquets filtre la grille).
+ * Les prix « dès CHF … » sont à fournir par Pearl, dans src/data/commerce.ts.
+ */
+import Photo from '../Photo.astro';
+import { occasions } from '../../data/accueil';
+import { prixDes } from '../../data/commerce';
+---
+
+<section class="section occasions" aria-labelledby="titre-occasions">
+  <div class="conteneur">
+    <header class="occasions__entete">
+      <p class="surtitre" data-reveal>Commander en quelques clics</p>
+      <h2 id="titre-occasions" data-reveal style="--delai: 0.08s">Pour quelle <em>occasion</em>&nbsp;?</h2>
+    </header>
+
+    <ul class="occasions__liste">
+      {
+        occasions.map((o, i) => (
+          <li data-reveal style={`--delai: ${(i % 3) * 0.1}s`}>
+            <a class="tuile" href={`/bouquets?occasion=${o.id}#bouquets`}>
+              <span class="tuile__image">
+                <Photo
+                  id={o.photo}
+                  decorative
+                  widths={[400, 640, 900]}
+                  sizes="(min-width: 1100px) 400px, (min-width: 640px) 33vw, 50vw"
+                />
+              </span>
+              <span class="tuile__texte">
+                <span class="tuile__nom">{o.nom}</span>
+                <span class="tuile__prix">
+                  dès CHF&nbsp;{prixDes}
+                  <svg class="tuile__fleche" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .occasions__entete {
+    display: grid;
+    gap: var(--s-3);
+    margin-bottom: var(--s-7);
+  }
+
+  .occasions__liste {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s-3);
+  }
+
+  @media (min-width: 640px) {
+    .occasions__liste {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-4);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .occasions__liste {
+      gap: var(--s-5);
+    }
+  }
+
+  .tuile {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--sable);
+    color: var(--ivoire);
+    text-decoration: none;
+    isolation: isolate;
+  }
+
+  .tuile__image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .tuile__image :global(img) {
+    transition: transform 0.9s var(--ease);
+  }
+
+  /*
+   * Voile en bas de tuile : le texte reste lisible sur n'importe quelle photo, même claire. Ses repères sont en
+   * rem (et non en %) pour couvrir le texte quelle que soit la taille de la tuile, y compris à 360 px où le prix
+   * passe sur deux lignes et pousse le nom vers le haut.
+   */
+  .tuile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      rgb(17 27 21 / 0.9) 0,
+      rgb(17 27 21 / 0.8) 8rem,
+      rgb(17 27 21 / 0.55) 12rem,
+      rgb(17 27 21 / 0) 16rem
+    );
+  }
+
+  .tuile__texte {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: grid;
+    gap: 0.2rem;
+    padding: var(--s-4);
+  }
+
+  @media (min-width: 640px) {
+    .tuile__texte {
+      padding: var(--s-5);
+    }
+  }
+
+  .tuile__nom {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .tuile__prix {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .tuile__fleche {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.4s var(--ease);
+  }
+
+  .tuile:focus-visible {
+    outline-offset: 4px;
+  }
+
+  @media (hover: hover) {
+    .tuile:hover .tuile__image :global(img) {
+      transform: scale(1.05);
+    }
+
+    .tuile:hover .tuile__fleche {
+      transform: translateX(4px);
+    }
+  }
+</style>

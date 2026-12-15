@@ -1,0 +1,192 @@
+---
+import { boutiques, reseaux, citation } from '../data/boutiques';
+import { liensPied, liensLegaux } from '../data/navigation';
+import { groupesHoraires } from '../lib/horaires';
+
+const annee = new Date().getFullYear();
+---
+
+<footer class="pied sur-sombre">
+  <div class="conteneur">
+    <div class="pied__haut">
+      <div class="pied__marque">
+        <a class="pied__logo" href="/" aria-label="Pearl, fleuriste à Genève : accueil">Pearl<span aria-hidden="true">.</span></a>
+        <p class="pied__citation">« {citation} »</p>
+        <ul class="pied__reseaux">
+          <li>
+            <a href={reseaux.instagram.url} target="_blank" rel="noopener noreferrer">
+              {reseaux.instagram.nom}<span class="visually-hidden"> {reseaux.instagram.identifiant} (s’ouvre dans un nouvel onglet)</span>
+            </a>
+          </li>
+          <li>
+            <a href={reseaux.facebook.url} target="_blank" rel="noopener noreferrer">
+              {reseaux.facebook.nom}<span class="visually-hidden"> {reseaux.facebook.identifiant} (s’ouvre dans un nouvel onglet)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      {
+        boutiques.map((b) => (
+          <div class="pied__boutique">
+            <h2 class="pied__titre">{b.nom}</h2>
+            <address>
+              {b.adresse.rue}
+              <br />
+              {b.adresse.codePostal} {b.adresse.ville}
+              <br />
+              <a href={b.telephone.href}>{b.telephone.affichage}</a>
+              <br />
+              <a href={`mailto:${b.email}`}>{b.email}</a>
+            </address>
+            <dl class="pied__horaires">
+              {groupesHoraires(b.horaires).map((g) => (
+                <div>
+                  <dt>{g.jours}</dt>
+                  <dd>{g.horaires}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))
+      }
+
+      <nav class="pied__nav" aria-label="Plan du site">
+        <h2 class="pied__titre">Explorer</h2>
+        <ul>
+          {liensPied.map((l) => <li><a href={l.href}>{l.libelle}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="pied__bas">
+      <p>© {annee} Pearl, fleuriste à Genève</p>
+      <ul>
+        {liensLegaux.map((l) => <li><a href={l.href}>{l.libelle}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    padding-block: var(--s-8) var(--s-6);
+    background: var(--vert-profond);
+    color: var(--sur-sombre-doux);
+    font-size: var(--fs-small);
+  }
+
+  .pied__haut {
+    display: grid;
+    gap: var(--s-7) var(--s-6);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 640px) {
+    .pied__haut {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .pied__haut {
+      grid-template-columns: 1.25fr 1fr 1fr 0.7fr;
+    }
+  }
+
+  .pied__logo {
+    font-family: var(--font-serif);
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--sur-sombre);
+    text-decoration: none;
+  }
+
+  .pied__citation {
+    margin-top: var(--s-4);
+    max-width: 18rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    color: var(--creme-titre);
+  }
+
+  .pied__reseaux,
+  .pied__nav ul,
+  .pied__bas ul {
+    list-style: none;
+  }
+
+  .pied__reseaux {
+    margin-top: var(--s-5);
+    display: flex;
+    gap: var(--s-5);
+  }
+
+  .pied__titre {
+    margin-bottom: var(--s-4);
+    font-family: var(--font-serif);
+    font-size: 1.625rem;
+    line-height: 1.1;
+    color: var(--sur-sombre);
+  }
+
+  address {
+    line-height: 1.75;
+  }
+
+  .pied__horaires {
+    margin: var(--s-4) 0 0;
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .pied__horaires dt {
+    color: var(--sur-sombre);
+    font-weight: 500;
+  }
+
+  .pied__horaires dd {
+    margin: 0;
+  }
+
+  .pied__nav ul {
+    display: grid;
+    gap: var(--s-1);
+  }
+
+  /* Liens : zone de clic confortable, soulignés au survol. */
+  .pied a {
+    display: inline-block;
+    padding-block: 0.2rem;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.25s var(--ease), color 0.25s var(--ease);
+  }
+
+  .pied a:hover {
+    color: var(--sur-sombre);
+    text-decoration-line: underline;
+    text-decoration-color: var(--or-clair);
+  }
+
+  .pied__logo:hover {
+    text-decoration: none;
+  }
+
+  .pied__bas {
+    margin-top: var(--s-8);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--trait-sombre);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-6);
+  }
+
+  .pied__bas ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+  }
+</style>

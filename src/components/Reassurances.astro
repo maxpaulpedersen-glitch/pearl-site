@@ -1,0 +1,25 @@
+---
+/**
+ * Réassurances juste avant un bouton de commande (mot offert, retrait gratuit, livraison Genève).
+ * Texte : src/data/commerce.ts. Style : .reassurances dans composants.css.
+ */
+import { reassurances } from '../data/commerce';
+
+interface Props {
+  liste?: readonly string[];
+}
+const { liste = reassurances } = Astro.props;
+---
+
+<ul class="reassurances">
+  {
+    liste.map((r) => (
+      <li>
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path d="M4 10.5l4 4 8-9" />
+        </svg>
+        {r}
+      </li>
+    ))
+  }
+</ul>

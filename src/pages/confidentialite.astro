@@ -1,0 +1,211 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTexte from '../components/PageTexte.astro';
+import { boutiques } from '../data/boutiques';
+import { editeur, autorite, prestataires, dateMiseAJour } from '../data/legal';
+
+const sommaire = [
+  { id: 'essentiel', libelle: 'L’essentiel' },
+  { id: 'responsable', libelle: 'Responsable' },
+  { id: 'donnees', libelle: 'Données et usages' },
+  { id: 'conservation', libelle: 'Conservation' },
+  { id: 'prestataires', libelle: 'Prestataires et pays' },
+  { id: 'securite', libelle: 'Sécurité et cookies' },
+  { id: 'droits', libelle: 'Vos droits' },
+  { id: 'autorite', libelle: 'Réclamation' },
+  { id: 'modifications', libelle: 'Modifications' },
+] as const;
+---
+
+<Base
+  titre="Politique de confidentialité | Pearl, fleuriste"
+  description="Quelles données Pearl, fleuriste à Genève, collecte, pourquoi, combien de temps, et comment exercer vos droits selon la loi suisse (nLPD)."
+>
+  <PageTexte surtitre="Vos données" sommaire={sommaire} miseAJour={dateMiseAJour}>
+    <Fragment slot="titre">Politique de <em>confidentialité</em></Fragment>
+    <p slot="intro">
+      Ce que Pearl fait de vos données quand vous visitez ce site ou nous écrivez, conformément à la loi
+      fédérale sur la protection des données (nLPD).
+    </p>
+
+    <section id="essentiel" aria-labelledby="titre-essentiel">
+      <div class="essentiel">
+        <h2 id="titre-essentiel">L’essentiel</h2>
+        <ul>
+          <li>Nous ne vous demandons que ce qu’il faut pour répondre à votre demande.</li>
+          <li>Nous ne vendons pas vos données et ne les transmettons pas à des annonceurs.</li>
+          <li>Ce site ne dépose aucun cookie de suivi ni de publicité. Nos statistiques de visite n’utilisent pas de cookie.</li>
+          <li>Vous pouvez à tout moment demander l’accès à vos données, leur correction ou leur suppression.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="responsable" aria-labelledby="titre-responsable">
+      <h2 id="titre-responsable">Qui est responsable</h2>
+      <p>
+        Le responsable du traitement de vos données est {editeur.raisonSociale}, dont le siège est à
+        {' '}{editeur.siege} (« Pearl », « nous »). Vous nous joignez par e-mail à l’adresse de la boutique
+        de votre choix :
+      </p>
+      <ul>
+        {
+          boutiques.map((b) => (
+            <li>
+              {b.nom} : <a href={`mailto:${b.email}`}>{b.email}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="donnees" aria-labelledby="titre-donnees">
+      <h2 id="titre-donnees">Données collectées et usages</h2>
+
+      <h3>Quand vous visitez le site</h3>
+      <p>
+        Notre hébergeur enregistre dans des journaux techniques votre adresse IP, le type de votre appareil
+        et de votre navigateur, les pages demandées, la date et l’heure. Nous l’utilisons pour faire
+        fonctionner le site et le protéger contre les abus. Nous mesurons aussi la fréquentation (pages vues,
+        provenance de la visite) avec un outil sans cookie, qui regroupe les résultats sans vous identifier.
+      </p>
+
+      <h3>Quand vous envoyez un formulaire</h3>
+      <p>
+        Commande, devis, abonnement ou message : nous recevons ce que vous saisissez. Selon le formulaire :
+        votre nom, votre téléphone et votre e-mail ; le bouquet, la taille et l’occasion ; le mode de
+        réception (retrait ou livraison), l’adresse, le code d’accès ou l’étage ; la date et le créneau
+        souhaités ; le message pour la carte ; pour un événement, sa nature, sa date, son lieu, le nombre
+        d’invités et votre budget ; votre message.
+      </p>
+      <p>
+        Nous utilisons ces informations pour vous répondre, confirmer votre demande, préparer et livrer votre
+        commande, et établir la facture. Nous ne les utilisons à aucune autre fin.
+      </p>
+
+      <h3>Si vous commandez pour quelqu’un d’autre</h3>
+      <p>
+        Vous nous donnez le nom, le téléphone et l’adresse de la personne qui reçoit les fleurs. Nous
+        les utilisons uniquement pour la livraison. Merci de la prévenir.
+      </p>
+
+      <h3>Newsletter</h3>
+      <p>
+        Si vous cochez la case d’inscription, nous gardons votre adresse e-mail pour vous envoyer les
+        nouveautés de saison et les idées de bouquets de Pearl. Votre accord n’est jamais pré-coché. Vous
+        pouvez vous désinscrire à tout moment, en nous écrivant ou avec le lien de désinscription de chaque
+        envoi.
+      </p>
+
+      <h3>Cartes Google Maps</h3>
+      <p>
+        La page Boutiques affiche une carte Google Maps par boutique. Elle se charge quand vous faites défiler
+        la page jusqu’à elle : Google reçoit alors votre adresse IP et des données de navigation, et peut
+        déposer des cookies. Nous n’y avons pas accès. Consultez la politique de confidentialité de Google
+        pour en savoir plus.
+      </p>
+
+      <h3>Instagram et Facebook</h3>
+      <p>
+        Les liens vers nos pages Instagram et Facebook sont de simples liens : aucune donnée n’est transmise
+        à ces réseaux tant que vous ne cliquez pas dessus.
+      </p>
+    </section>
+
+    <section id="conservation" aria-labelledby="titre-conservation">
+      <h2 id="titre-conservation">Combien de temps nous les gardons</h2>
+      <ul>
+        <li>
+          <strong>Demandes et messages</strong> : le temps de les traiter, puis au plus 12 mois après notre dernier
+          échange.
+        </li>
+        <li>
+          <strong>Commandes facturées</strong> : 10 ans, durée pendant laquelle la loi nous impose de conserver les
+          pièces comptables.
+        </li>
+        <li><strong>Abonnement</strong> : pendant sa durée, puis selon les deux règles ci-dessus.</li>
+        <li><strong>Newsletter</strong> : jusqu’à votre désinscription.</li>
+        <li><strong>Journaux techniques</strong> : la courte durée fixée par l’hébergeur.</li>
+      </ul>
+    </section>
+
+    <section id="prestataires" aria-labelledby="titre-prestataires">
+      <h2 id="titre-prestataires">Prestataires et pays de traitement</h2>
+      <p>
+        Pour faire fonctionner ce site, nous faisons appel aux prestataires ci-dessous. Ils ne traitent vos
+        données que pour notre compte, sauf Google pour les cartes.
+      </p>
+      <ul class="cartes" style="margin-top: var(--s-5)">
+        {
+          prestataires.map((p) => (
+            <li>
+              <h3>{p.nom}</h3>
+              <p>{p.role}.</p>
+              <dl class="fiche">
+                <div>
+                  <dt>Données</dt>
+                  <dd>{p.donnees}</dd>
+                </div>
+                <div>
+                  <dt>Pays</dt>
+                  <dd>{p.pays}</dd>
+                </div>
+              </dl>
+            </li>
+          ))
+        }
+      </ul>
+      <p>
+        Quand des données sont traitées dans un pays qui n’offre pas une protection équivalente à celle de la
+        Suisse, nous nous assurons que le prestataire présente des garanties suffisantes, comme les clauses
+        contractuelles types ou une certification au cadre de protection des données Suisse–États-Unis
+        (art. 16 nLPD).
+      </p>
+    </section>
+
+    <section id="securite" aria-labelledby="titre-securite">
+      <h2 id="titre-securite">Sécurité et cookies</h2>
+      <p>
+        Le site est servi en connexion chiffrée (HTTPS). Seules les personnes de Pearl qui traitent les
+        demandes reçoivent les messages envoyés par les formulaires.
+      </p>
+      <p>
+        Ce site ne dépose aucun cookie de suivi ni de publicité, et n’affiche pas de bandeau cookies. Seules
+        les cartes Google Maps, décrites plus haut, peuvent en déposer. Vous pouvez les refuser dans les
+        réglages de votre navigateur.
+      </p>
+    </section>
+
+    <section id="droits" aria-labelledby="titre-droits">
+      <h2 id="titre-droits">Vos droits</h2>
+      <p>Vous pouvez à tout moment :</p>
+      <ul>
+        <li>demander quelles données nous avons sur vous (droit d’accès, art. 25 nLPD) ;</li>
+        <li>les faire corriger, effacer ou limiter, ou vous opposer à leur utilisation ;</li>
+        <li>retirer votre accord, par exemple pour la newsletter ;</li>
+        <li>les recevoir, ou les faire transmettre à un autre service, dans un format courant (art. 28 nLPD).</li>
+      </ul>
+      <p>
+        Écrivez-nous par e-mail à l’une des adresses indiquées plus haut. Nous répondons dans un délai de
+        30 jours. Pour protéger vos données, nous pouvons vous demander de prouver votre identité.
+      </p>
+    </section>
+
+    <section id="autorite" aria-labelledby="titre-autorite">
+      <h2 id="titre-autorite">Réclamation</h2>
+      <p>
+        Si vous pensez que nous ne respectons pas la loi, contactez-nous d’abord : nous cherchons toujours
+        une solution. Vous pouvez aussi vous adresser à l’autorité de surveillance, le {autorite.nom},
+        {' '}{autorite.adresse}
+        (<a href={autorite.site.url} rel="noopener noreferrer">{autorite.site.libelle}</a>).
+      </p>
+    </section>
+
+    <section id="modifications" aria-labelledby="titre-modifications">
+      <h2 id="titre-modifications">Modifications</h2>
+      <p>
+        Nous pouvons adapter cette politique, par exemple si nous changeons d’outil. La date en haut de
+        page indique la dernière version.
+      </p>
+    </section>
+  </PageTexte>
+</Base>

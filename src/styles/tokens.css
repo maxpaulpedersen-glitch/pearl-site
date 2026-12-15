@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Jetons de design : palette, typographie, espacements.
+   Source : cahier des charges § 4. Les polices (--font-serif, --font-texte)
+   sont déclarées par l'API de polices d'Astro (astro.config.mjs + <Font />).
+   ========================================================================== */
+
+:root {
+  /* — Palette — */
+  --ivoire: #F7F3EC;        /* fond de page */
+  --ivoire-carte: #FBF8F3;  /* fond des cartes */
+  --sable: #EFE7DA;         /* blocs mis en avant */
+  --encre: #17201B;         /* texte */
+  --gris: #5A615C;          /* texte secondaire (5,8:1 sur ivoire, 6:1 sur carte) */
+  --vert-nuit: #18261E;     /* boutons, bandeau newsletter */
+  --vert-profond: #111B15;  /* pied de page */
+  --or: #9C8A5F;            /* couleur historique de Pearl : DÉCOR UNIQUEMENT (3,1:1) */
+  --or-texte: #7A6A43;      /* or lisible en petit texte sur ivoire et cartes (4,8:1) */
+  --or-clair: #C9B78A;      /* or sur fond sombre */
+  --creme-titre: #E4D6B2;   /* mots en italique sur photo */
+
+  /* Ajouts au cahier des charges (contrastes vérifiés) */
+  --sur-sombre: var(--ivoire);        /* texte principal sur fond sombre (15,9:1) */
+  --sur-sombre-doux: #B9C2BB;         /* texte secondaire sur fond sombre (9,7:1) */
+  --trait: rgb(23 32 27 / 0.14);      /* filets sur fond clair */
+  --trait-sombre: rgb(247 243 236 / 0.18); /* filets sur fond sombre */
+  --ouvert: #2F7A4F;                  /* pastille « ouvert » (le texte porte le sens) */
+  --focus: var(--or-texte);           /* anneau de focus, redéfini sur fond sombre */
+
+  /* — Typographie — */
+  --fs-display: clamp(2.5rem, 1.6rem + 4.2vw, 7rem);       /* titre d'accueil : 40 → 112 px */
+  --fs-h1: clamp(2.5rem, 1.7rem + 3.4vw, 5.5rem);          /* titres de page : 40 → 88 px */
+  --fs-h2: clamp(2.125rem, 1.5rem + 2.4vw, 4rem);          /* titres de section : 34 → 64 px */
+  --fs-h3: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  --fs-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --fs-base: 1.0625rem;                                     /* 17 px */
+  --fs-small: 0.9375rem;                                    /* 15 px */
+  --fs-eyebrow: clamp(0.75rem, 0.72rem + 0.1vw, 0.875rem);  /* surtitres : 12 → 14 px */
+
+  --lh-titre: 1.04;
+  --lh-texte: 1.6;
+
+  /* — Espacements — */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 7rem;
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 3rem);
+  --section-y: clamp(4rem, 2.5rem + 6vw, 8rem);
+  --largeur-max: 80rem;       /* 1280 px */
+  --largeur-texte: 42rem;
+
+  /* — Formes et mouvements — */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-pill: 999px;
+  --ombre-douce: 0 14px 32px -16px rgb(23 32 27 / 0.35);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* — Gabarits de l'interface — */
+  --header-h: 4.5rem;   /* 72 px */
+  --barre-h: 4.75rem;   /* barre fixe « Appeler / Commander » sur téléphone */
+}
+
+@media (min-width: 900px) {
+  :root {
+    --header-h: 5.25rem; /* 84 px */
+  }
+}

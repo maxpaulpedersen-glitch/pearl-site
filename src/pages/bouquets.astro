@@ -1,0 +1,37 @@
+---
+/**
+ * Bouquets : on choisit l'occasion, puis le bouquet et sa taille, puis on commande.
+ * L'abonnement est proposé en bas de page (règle de vente).
+ */
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import GrilleBouquets from '../components/bouquets/GrilleBouquets.astro';
+import Commande from '../components/bouquets/Commande.astro';
+import Abonnement from '../components/accueil/Abonnement.astro';
+import { heureLimite } from '../data/commerce';
+---
+
+<Base
+  titre="Bouquets et livraison de fleurs à Genève | Pearl"
+  description="Commandez un bouquet de Pearl, fleuriste à Genève : choisissez l’occasion et la taille, retrait en boutique ou livraison à Genève."
+>
+  <EnTetePage surtitre="Bouquets · Livraison à Genève">
+    <Fragment slot="titre">Des bouquets pour <em>chaque occasion</em></Fragment>
+    <p>
+      Choisissez l’occasion, puis la taille : chaque bouquet est composé à la main selon l’arrivage du jour.
+    </p>
+    <p>Commandé avant {heureLimite}, livré aujourd’hui à Genève.</p>
+    <Fragment slot="actions">
+      <a class="btn" href="#bouquets">Voir les bouquets</a>
+      <a class="btn btn--contour" href="#commande">Passer commande</a>
+    </Fragment>
+  </EnTetePage>
+
+  <GrilleBouquets />
+  <Commande />
+  <Abonnement />
+</Base>
+
+<script>
+  import '../scripts/bouquets';
+</script>

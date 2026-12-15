@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import PageTexte from '../components/PageTexte.astro';
+import { boutiques } from '../data/boutiques';
+import { editeur, hebergeur, dateMiseAJour } from '../data/legal';
+
+const sommaire = [
+  { id: 'editeur', libelle: 'Éditeur' },
+  { id: 'hebergement', libelle: 'Hébergement' },
+  { id: 'propriete', libelle: 'Propriété intellectuelle' },
+  { id: 'contenu', libelle: 'Contenu du site' },
+  { id: 'liens', libelle: 'Liens externes' },
+  { id: 'donnees', libelle: 'Données personnelles' },
+  { id: 'droit', libelle: 'Droit applicable' },
+] as const;
+---
+
+<Base
+  titre="Mentions légales | Pearl, fleuriste à Genève"
+  description="Mentions légales du site de Pearl, fleuriste à Genève : éditeur, hébergeur, propriété intellectuelle, droit applicable et contact."
+>
+  <PageTexte surtitre="Informations légales" sommaire={sommaire} miseAJour={dateMiseAJour}>
+    <Fragment slot="titre">Mentions <em>légales</em></Fragment>
+    <p slot="intro">Qui édite ce site, où il est hébergé et dans quel cadre vous pouvez l’utiliser.</p>
+
+    <section id="editeur" aria-labelledby="titre-editeur">
+      <h2 id="titre-editeur">Éditeur du site</h2>
+      <dl class="fiche">
+        <div>
+          <dt>Raison sociale</dt>
+          <dd>{editeur.raisonSociale}</dd>
+        </div>
+        <div>
+          <dt>Numéro IDE</dt>
+          <dd>{editeur.ide}</dd>
+        </div>
+        <div>
+          <dt>Siège</dt>
+          <dd>{editeur.siege}</dd>
+        </div>
+        <div>
+          <dt>Responsable de la publication</dt>
+          <dd>{editeur.responsable}</dd>
+        </div>
+      </dl>
+
+      <h3>Nos deux boutiques</h3>
+      <ul class="cartes">
+        {
+          boutiques.map((b) => (
+            <li>
+              <p><strong>{b.nom}</strong></p>
+              <address>
+                {b.adresse.rue}, {b.adresse.codePostal} {b.adresse.ville}
+              </address>
+              <p>
+                <a href={b.telephone.href}>{b.telephone.affichage}</a>
+                {' · '}
+                <a href={`mailto:${b.email}`}>{b.email}</a>
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="hebergement" aria-labelledby="titre-hebergement">
+      <h2 id="titre-hebergement">Hébergement</h2>
+      <p>
+        Ce site est hébergé par {hebergeur.nom}, {hebergeur.adresse}
+        (<a href={hebergeur.site.url} rel="noopener noreferrer">{hebergeur.site.libelle}</a>).
+      </p>
+    </section>
+
+    <section id="propriete" aria-labelledby="titre-propriete">
+      <h2 id="titre-propriete">Propriété intellectuelle</h2>
+      <p>
+        Les textes, les photographies, les illustrations, le logo et le nom « Pearl » présents sur ce site
+        appartiennent à Pearl ou sont utilisés avec l’accord de leurs titulaires.
+      </p>
+      <p>
+        Toute reproduction, même partielle, sans l’accord écrit préalable de Pearl est interdite, dans la
+        mesure permise par la loi.
+      </p>
+    </section>
+
+    <section id="contenu" aria-labelledby="titre-contenu">
+      <h2 id="titre-contenu">Contenu du site</h2>
+      <p>
+        Pearl s’efforce de publier des informations exactes et à jour : horaires, prix, délais. Elles peuvent
+        changer sans préavis. En cas de doute, appelez l’une de nos boutiques.
+      </p>
+      <p>
+        Nos bouquets sont composés à la main, selon l’arrivage des fleurs du jour : les photos sont
+        indicatives, et les variétés comme les couleurs peuvent varier.
+      </p>
+      <p>
+        Une demande envoyée par ce site n’est pas une commande ferme : elle devient définitive quand Pearl
+        la confirme par téléphone ou par e-mail.
+      </p>
+    </section>
+
+    <section id="liens" aria-labelledby="titre-liens">
+      <h2 id="titre-liens">Liens externes</h2>
+      <p>
+        Ce site renvoie vers Instagram, Facebook et Google Maps, et affiche les cartes Google Maps de nos
+        boutiques. Pearl n’exerce aucun contrôle sur ces services et décline toute responsabilité quant à
+        leur contenu et à leur gestion de vos données.
+      </p>
+    </section>
+
+    <section id="donnees" aria-labelledby="titre-donnees">
+      <h2 id="titre-donnees">Données personnelles</h2>
+      <p>
+        Pearl traite vos données personnelles conformément à la loi fédérale sur la protection des données
+        (nLPD). Le détail se trouve dans la <a href="/confidentialite">politique de confidentialité</a>.
+      </p>
+    </section>
+
+    <section id="droit" aria-labelledby="titre-droit">
+      <h2 id="titre-droit">Droit applicable et for</h2>
+      <p>
+        Le droit suisse est applicable. Sous réserve des dispositions légales impératives, notamment en
+        faveur des consommateurs, le for juridique est à Genève.
+      </p>
+    </section>
+  </PageTexte>
+</Base>

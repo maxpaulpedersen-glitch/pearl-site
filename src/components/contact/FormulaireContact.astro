@@ -1,0 +1,229 @@
+---
+/**
+ * Page Contact (« Commande et devis ») : à gauche le formulaire général, à droite les coordonnées des
+ * deux boutiques avec leur statut ouvert/fermé en direct. Les formulaires dédiés (commande, devis,
+ * abonnement) sont proposés en raccourci, car ils sont plus rapides qu'un message libre.
+ */
+import Form from '../Form.astro';
+import Champ from '../Champ.astro';
+import StatutBoutique from '../StatutBoutique.astro';
+import { boutiques, adresseLigne } from '../../data/boutiques';
+import { objetsContact, raccourcisContact } from '../../data/contact';
+import { delaiReponse } from '../../data/commerce';
+
+const optionsBoutiques = boutiques.map((b) => ({ valeur: b.nom, texte: b.nom, id: b.id }));
+---
+
+<section class="section contact" aria-labelledby="titre-contact">
+  <div class="conteneur contact__grille">
+    <div class="contact__formulaire" data-reveal>
+      <h2 id="titre-contact" class="contact__titre">Écrivez-nous</h2>
+      <Form id="form-contact" sujet="Message depuis la page Contact" bouton="Envoyer mon message" merci="contact">
+        <fieldset class="groupe">
+          <legend class="visually-hidden">Votre message</legend>
+          <div class="grille-champs">
+            <Champ
+              id="contact-objet"
+              nom="objet"
+              etiquette="Votre demande"
+              options={objetsContact.map((o) => ({ valeur: o.valeur, texte: o.texte, id: o.id }))}
+              vide="Choisir"
+              param="objet"
+              requis
+              pleine
+            />
+            <Champ
+              id="contact-boutique"
+              nom="boutique"
+              etiquette="Boutique concernée"
+              options={optionsBoutiques}
+              vide="Peu importe"
+              param="boutique"
+              pleine
+            />
+            <Champ id="contact-message" nom="message" etiquette="Votre message" lignes={6} requis pleine />
+          </div>
+        </fieldset>
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">Vos coordonnées</legend>
+          <div class="grille-champs">
+            <Champ id="contact-nom" nom="nom" etiquette="Prénom et nom" autocomplete="name" requis pleine />
+            <Champ id="contact-tel" nom="telephone" etiquette="Téléphone" type="tel" inputmode="tel" autocomplete="tel" />
+            <Champ id="contact-email" nom="email" etiquette="E-mail" type="email" inputmode="email" autocomplete="email" requis />
+          </div>
+        </fieldset>
+
+        <p slot="avant-envoi" class="contact__reponse">Nous vous répondons sous {delaiReponse}.</p>
+      </Form>
+    </div>
+
+    <aside class="contact__cote" aria-label="Coordonnées et raccourcis">
+      <div class="contact__bloc" data-reveal style="--delai: 0.1s">
+        <h2 class="contact__sous-titre">Plus rapide ?</h2>
+        <ul class="raccourcis">
+          {
+            raccourcisContact.map((r) => (
+              <li>
+                <a class="raccourci" href={r.href}>
+                  <span class="raccourci__titre">{r.titre}</span>
+                  <span class="raccourci__texte">{r.texte}</span>
+                  <svg class="raccourci__fleche" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      {
+        boutiques.map((b, i) => (
+          <div class="contact__bloc" data-reveal style={`--delai: ${0.16 + i * 0.06}s`}>
+            <h2 class="contact__sous-titre">{b.nom}</h2>
+            <StatutBoutique boutique={b} />
+            <address class="contact__adresse">
+              {adresseLigne(b)}
+              <br />
+              <a href={b.telephone.href}>{b.telephone.affichage}</a>
+              <br />
+              <a href={`mailto:${b.email}`}>{b.email}</a>
+            </address>
+            <a class="contact__lien" href={`/boutiques#${b.id}`}>
+              Horaires et plan<span class="visually-hidden"> : {b.nom}</span>
+            </a>
+          </div>
+        ))
+      }
+    </aside>
+  </div>
+</section>
+
+<style>
+  .contact__grille {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+
+  @media (min-width: 1000px) {
+    .contact__grille {
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: var(--s-8);
+    }
+  }
+
+  .contact__formulaire {
+    padding: var(--s-5);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+  }
+
+  @media (min-width: 640px) {
+    .contact__formulaire {
+      padding: var(--s-7);
+    }
+  }
+
+  .contact__formulaire :global(.formulaire__corps) {
+    gap: var(--s-6);
+  }
+
+  .contact__titre {
+    margin-bottom: var(--s-5);
+    font-size: var(--fs-h3);
+  }
+
+  .contact__reponse {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .contact__cote {
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  .contact__bloc {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-3);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--trait);
+  }
+
+  .contact__sous-titre {
+    font-size: 1.75rem;
+  }
+
+  .contact__adresse {
+    font-style: normal;
+    line-height: 1.7;
+  }
+
+  .contact__adresse a {
+    display: inline-block;
+  }
+
+  .contact__lien {
+    display: inline-block;
+    padding-block: 0.25rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .raccourcis {
+    list-style: none;
+    display: grid;
+    gap: var(--s-3);
+    width: 100%;
+  }
+
+  .raccourci {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    padding: var(--s-4) var(--s-6) var(--s-4) var(--s-4);
+    border: 1.5px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+    text-decoration: none;
+    transition: border-color 0.25s var(--ease);
+  }
+
+  .raccourci__titre {
+    font-weight: 600;
+  }
+
+  .raccourci__texte {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .raccourci__fleche {
+    position: absolute;
+    top: 50%;
+    right: var(--s-4);
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: -0.625rem;
+    fill: none;
+    stroke: var(--encre);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.25s var(--ease);
+  }
+
+  @media (hover: hover) {
+    .raccourci:hover {
+      border-color: var(--encre);
+    }
+
+    .raccourci:hover .raccourci__fleche {
+      transform: translateX(4px);
+    }
+  }
+</style>

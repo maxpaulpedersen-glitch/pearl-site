@@ -1,0 +1,117 @@
+---
+/**
+ * Abonnement floral : un seul objectif, « Démarrer mon abonnement » (page /abonnements).
+ * Prix et conditions : à fournir par Pearl, dans src/data/commerce.ts (voir PLACEHOLDERS.md).
+ */
+import Photo from '../Photo.astro';
+import { prixAbonnement, conditionsAbonnement } from '../../data/commerce';
+
+const points = [
+  'Choisissez la taille et le rythme',
+  'Livraison à Genève ou retrait en boutique',
+];
+---
+
+<section class="section fond-sable abonnement" aria-labelledby="titre-abonnement">
+  <div class="conteneur abonnement__grille">
+    <div class="abonnement__contenu">
+      <p class="surtitre" data-reveal>Abonnements floraux</p>
+      <h2 id="titre-abonnement" data-reveal style="--delai: 0.08s">
+        Des fleurs fraîches <em>chaque semaine</em>, sans y penser
+      </h2>
+      <p class="abonnement__texte" data-reveal style="--delai: 0.16s">
+        Un bouquet de saison à la maison ou au bureau, à votre rythme. On s’occupe du reste.
+      </p>
+      <ul class="abonnement__points" data-reveal style="--delai: 0.22s">
+        {
+          points.map((p) => (
+            <li>
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path d="M4 10.5l4 4 8-9" />
+              </svg>
+              {p}
+            </li>
+          ))
+        }
+        <li>
+          <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+            <path d="M4 10.5l4 4 8-9" />
+          </svg>
+          Dès CHF&nbsp;{prixAbonnement.maison} par semaine, {conditionsAbonnement}
+        </li>
+      </ul>
+      <a class="btn" href="/abonnements" data-reveal style="--delai: 0.28s">Démarrer mon abonnement</a>
+    </div>
+
+    <div class="abonnement__visuel" data-reveal style="--delai: 0.1s">
+      <Photo id="abonnement" widths={[480, 720, 1080, 1268]} sizes="(min-width: 900px) 42vw, 100vw" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .abonnement__grille {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .abonnement__grille {
+      grid-template-columns: 1.05fr 0.85fr;
+      gap: var(--s-8);
+    }
+  }
+
+  .abonnement__contenu {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .abonnement__texte {
+    max-width: 34rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .abonnement__points {
+    list-style: none;
+    display: grid;
+    gap: var(--s-2);
+    margin-block: var(--s-2) var(--s-3);
+    font-size: var(--fs-small);
+  }
+
+  .abonnement__points li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+  }
+
+  .abonnement__points svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.2rem;
+    fill: none;
+    stroke: var(--or-texte);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .abonnement__visuel {
+    order: -1;
+    aspect-ratio: 4 / 3.4;
+    overflow: hidden;
+    border-radius: var(--r-md);
+  }
+
+  @media (min-width: 900px) {
+    .abonnement__visuel {
+      order: 0;
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>

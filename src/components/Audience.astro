@@ -1,0 +1,25 @@
+---
+/**
+ * Mesure d'audience sans cookie : Vercel Web Analytics.
+ *
+ * Affiché seulement sur Vercel (voir Base.astro). Le suivi automatique lit l'adresse publique du navigateur
+ * (/bouquets), alors que le composant officiel de Vercel enverrait le nom du fichier construit (/bouquets.html,
+ * car ce site est construit en « fichier » et servi sans extension).
+ *
+ * Les deux variables PUBLIC_VERCEL_OBSERVABILITY_* sont posées par Vercel à la construction quand Web Analytics
+ * est activé pour le projet ; sans elles, le script utilise son adresse par défaut.
+ * Ne pas écrire import.meta.env[nom] : Astro ne remplace que l'accès direct à la propriété.
+ */
+---
+
+<script>
+  import { inject } from '@vercel/analytics';
+
+  inject(
+    {
+      framework: 'astro',
+      basePath: import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_BASEPATH,
+    },
+    import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG,
+  );
+</script>

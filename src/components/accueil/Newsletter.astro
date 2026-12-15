@@ -1,0 +1,82 @@
+---
+/**
+ * Bande newsletter : offre de bienvenue, adresse e-mail, consentement et lien vers la confidentialité.
+ * L'offre de bienvenue est à fournir par Pearl, dans src/data/commerce.ts.
+ */
+import Form from '../Form.astro';
+import { offreBienvenue } from '../../data/commerce';
+---
+
+<section class="newsletter fond-nuit section" aria-labelledby="titre-newsletter">
+  <div class="conteneur newsletter__grille">
+    <div class="newsletter__texte">
+      <p class="surtitre" data-reveal>Newsletter</p>
+      <h2 id="titre-newsletter" data-reveal style="--delai: 0.08s">
+        {offreBienvenue} sur votre <em>premier bouquet</em>
+      </h2>
+      <p class="newsletter__intro" data-reveal style="--delai: 0.16s">
+        Recevez les nouveautés de saison et les idées de bouquets de Pearl. Désinscription possible à tout moment.
+      </p>
+    </div>
+
+    <div class="newsletter__form" data-reveal style="--delai: 0.2s">
+      <Form
+        id="form-newsletter"
+        sujet="Newsletter : nouvelle inscription"
+        bouton="Je m’inscris"
+        succesTitre="Merci, à très vite !"
+        succesTexte="Votre inscription est bien reçue."
+        sombre
+      >
+        <div class="champ">
+          <label class="champ__etiquette" for="newsletter-email">Votre adresse e-mail</label>
+          <input
+            class="champ__saisie"
+            id="newsletter-email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            required
+          />
+        </div>
+        <Fragment slot="consentement">J’accepte de recevoir la newsletter de Pearl.</Fragment>
+      </Form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .newsletter__grille {
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .newsletter__grille {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--s-8);
+    }
+  }
+
+  .newsletter__texte {
+    display: grid;
+    gap: var(--s-4);
+    justify-items: start;
+  }
+
+  .newsletter h2 {
+    max-width: 18ch;
+  }
+
+  .newsletter h2 em {
+    color: var(--creme-titre);
+  }
+
+  .newsletter__intro {
+    max-width: 32rem;
+    font-size: var(--fs-lead);
+    color: var(--sur-sombre-doux);
+  }
+</style>

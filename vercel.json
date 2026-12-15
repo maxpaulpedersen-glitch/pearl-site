@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/about-1", "destination": "/boutiques#eaux-vives", "statusCode": 301 },
+    { "source": "/copie-de-pearl-eaux-vives", "destination": "/boutiques#plainpalais", "statusCode": 301 },
+    { "source": "/online-store", "destination": "/bouquets", "statusCode": 301 },
+    { "source": "/abonnements-floraux", "destination": "/abonnements", "statusCode": 301 },
+    { "source": "/mariages-events", "destination": "/mariages-evenements", "statusCode": 301 }
+  ],
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+---
+/**
+ * Avis Google. RÈGLE : uniquement de VRAIS avis, copiés tels quels depuis Google.
+ * Jamais d'avis inventé (concurrence déloyale en droit suisse). Tant que Pearl n'a pas fourni
+ * la note, le nombre d'avis et trois avis réels, les crochets restent visibles (voir PLACEHOLDERS.md).
+ * Pour renseigner un avis : remplacer [AVIS CLIENT n], [NOM] et [DATE] par les données de Google.
+ */
+import { boutiques } from '../../data/boutiques';
+import { noteGoogle, nombreAvisGoogle } from '../../data/commerce';
+
+/** Crochets écrits en toutes lettres : le script `npm run placeholders` les repère dans le code. */
+const avis = ['[AVIS CLIENT 1]', '[AVIS CLIENT 2]', '[AVIS CLIENT 3]'];
+
+/** Page de recherche Google Maps de chaque boutique : on y lit tous les avis. */
+const lienAvis = (requete: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(requete)}`;
+---
+
+<section class="section avis" aria-labelledby="titre-avis">
+  <div class="conteneur">
+    <header class="avis__entete">
+      <p class="surtitre" data-reveal>Avis Google</p>
+      <h2 id="titre-avis" data-reveal style="--delai: 0.08s">Ce que nos clients <em>en disent</em></h2>
+      <p class="avis__note" data-reveal style="--delai: 0.16s">
+        <span class="avis__etoiles" aria-hidden="true">
+          {
+            [0, 1, 2, 3, 4].map(() => (
+              <svg viewBox="0 0 20 20" focusable="false">
+                <path d="M10 1.4l2.5 5.4 5.9.7-4.3 4.1 1.1 5.8L10 14.5 4.8 17.4l1.1-5.8L1.6 7.5l5.9-.7z" />
+              </svg>
+            ))
+          }
+        </span>
+        <span>{noteGoogle}/5 sur {nombreAvisGoogle} avis Google</span>
+      </p>
+    </header>
+
+    <ul class="avis__liste">
+      {
+        avis.map((texte, i) => (
+          <li data-reveal style={`--delai: ${i * 0.1}s`}>
+            <figure class="carte-avis">
+              <blockquote>
+                <p>{texte}</p>
+              </blockquote>
+              <figcaption>[NOM] · [DATE]</figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="avis__liens" data-reveal>
+      Lire tous les avis :
+      {
+        boutiques.map((b, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true"> · </span>}
+            <a href={lienAvis(b.maps.requete)} target="_blank" rel="noopener noreferrer">
+              {b.quartier}
+              <span class="visually-hidden"> (s’ouvre dans un nouvel onglet)</span>
+            </a>
+          </>
+        ))
+      }
+    </p>
+  </div>
+</section>
+
+<style>
+  .avis__entete {
+    display: grid;
+    gap: var(--s-3);
+    margin-bottom: var(--s-7);
+  }
+
+  .avis__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    font-weight: 500;
+  }
+
+  .avis__etoiles {
+    display: inline-flex;
+    gap: 2px;
+    color: var(--or);
+  }
+
+  .avis__etoiles svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: currentColor;
+  }
+
+  .avis__liste {
+    list-style: none;
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 800px) {
+    .avis__liste {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-5);
+    }
+  }
+
+  .avis__liste li {
+    display: flex;
+  }
+
+  .carte-avis {
+    margin: 0;
+    width: 100%;
+    display: grid;
+    align-content: space-between;
+    gap: var(--s-5);
+    padding: var(--s-6);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+  }
+
+  .carte-avis blockquote {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+    line-height: 1.25;
+  }
+
+  .carte-avis figcaption {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .avis__liens {
+    margin-top: var(--s-6);
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .avis__liens a {
+    color: var(--encre);
+    font-weight: 500;
+  }
+</style>

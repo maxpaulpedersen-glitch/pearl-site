@@ -1,0 +1,14 @@
+---
+/**
+ * Insère des données structurées JSON-LD dans le <head> (à placer dans `<Fragment slot="head">`).
+ * Le « < » est échappé pour qu'aucune valeur ne puisse fermer la balise <script>.
+ */
+interface Props {
+  donnees: Record<string, unknown>;
+}
+
+const { donnees } = Astro.props;
+const json = JSON.stringify(donnees).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

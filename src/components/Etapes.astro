@@ -1,0 +1,91 @@
+---
+/**
+ * « Comment ça marche » : trois étapes numérotées, utilisé par les pages Abonnements et Événements.
+ * Le titre se passe dans le slot « titre » (un mot peut être en italique avec <em>).
+ */
+interface Etape {
+  titre: string;
+  texte: string;
+}
+
+interface Props {
+  id: string;
+  surtitre: string;
+  etapes: readonly Etape[];
+  /** Fond sable plutôt qu'ivoire. */
+  sable?: boolean;
+}
+
+const { id, surtitre, etapes, sable = false } = Astro.props;
+---
+
+<section class:list={['section', 'etapes', { 'fond-sable': sable }]} aria-labelledby={id}>
+  <div class="conteneur">
+    <header class="etapes__entete">
+      <p class="surtitre" data-reveal>{surtitre}</p>
+      <h2 id={id} data-reveal style="--delai: 0.08s"><slot name="titre" /></h2>
+    </header>
+    <ol class="etapes__liste">
+      {
+        etapes.map((e, i) => (
+          <li class="etape" data-reveal style={`--delai: ${i * 0.12}s`}>
+            <span class="etape__numero" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3 class="etape__titre">{e.titre}</h3>
+            <p class="etape__texte">{e.texte}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .etapes__entete {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+    margin-bottom: var(--s-7);
+  }
+
+  .etapes__liste {
+    list-style: none;
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (min-width: 800px) {
+    .etapes__liste {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-7);
+    }
+  }
+
+  .etape {
+    display: grid;
+    align-content: start;
+    gap: var(--s-3);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--trait);
+  }
+
+  .etape__numero {
+    font-family: var(--font-serif);
+    font-size: var(--fs-h2);
+    line-height: 1;
+    color: var(--or-texte);
+  }
+
+  .etape__titre {
+    font-family: var(--font-serif);
+    font-size: var(--fs-h3);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .etape__texte {
+    max-width: 24rem;
+    color: var(--gris);
+  }
+</style>

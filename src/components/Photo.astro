@@ -1,0 +1,42 @@
+---
+/**
+ * Photo optimisée (AVIF + WebP + JPEG de secours), recadrée pour remplir son cadre.
+ * Le cadre parent doit avoir une taille (aspect-ratio ou hauteur) : l'image la remplit.
+ * `decorative` : alt vide, pour une photo déjà décrite par le texte voisin (lien, légende).
+ */
+import { Picture } from 'astro:assets';
+import { photos, type PhotoId } from '../data/photos';
+
+interface Props {
+  id: PhotoId;
+  /** Largeurs générées, en pixels. Ne pas dépasser la largeur du fichier d'origine. */
+  widths: number[];
+  /** Largeur d'affichage selon l'écran, pour que le navigateur choisisse le bon fichier. */
+  sizes: string;
+  decorative?: boolean;
+  /** Seule la photo du héros est « eager » + fetchpriority high ; toutes les autres restent « lazy ». */
+  priority?: boolean;
+  /** Photo visible dès l'ouverture d'une page intérieure : chargée sans attendre (pas de lazy), sans priorité haute. */
+  eager?: boolean;
+  class?: string;
+}
+
+const { id, widths, sizes, decorative = false, priority = false, eager = false, class: classe } = Astro.props;
+const photo = photos[id];
+const position = 'position' in photo ? photo.position : undefined;
+---
+
+<Picture
+  src={photo.src}
+  alt={decorative ? '' : photo.alt}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  widths={widths}
+  sizes={sizes}
+  loading={priority || eager ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : undefined}
+  decoding={priority ? 'sync' : 'async'}
+  class={classe}
+  style={`width:100%;height:100%;object-fit:cover;${position ? `object-position:${position};` : ''}`}
+  pictureAttributes={{ style: 'display:contents' }}
+/>

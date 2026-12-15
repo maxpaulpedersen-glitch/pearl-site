@@ -1,0 +1,148 @@
+---
+/**
+ * Demande de devis pour un mariage ou un événement. Pas de prix affiché : chaque devis est sur mesure.
+ * Pearl répond dans le délai indiqué (src/data/commerce.ts, à fournir par Pearl).
+ */
+import Form from '../Form.astro';
+import Champ from '../Champ.astro';
+import { boutiques } from '../../data/boutiques';
+import { typesEvenement } from '../../data/evenements';
+import { delaiReponse } from '../../data/commerce';
+---
+
+<section class="section fond-sable demande" id="devis" aria-labelledby="titre-devis">
+  <div class="conteneur demande__grille">
+    <div class="demande__intro">
+      <p class="surtitre" data-reveal>Demande de devis</p>
+      <h2 id="titre-devis" data-reveal style="--delai: 0.08s">
+        Racontez-nous <em>votre événement</em>
+      </h2>
+      <p class="demande__texte" data-reveal style="--delai: 0.16s">
+        Quelques lignes suffisent pour commencer : nous vous répondons sous {delaiReponse}, et nous pouvons aussi nous
+        rencontrer en boutique.
+      </p>
+      <p class="demande__tel" data-reveal style="--delai: 0.22s">
+        Plus simple de parler à quelqu’un ?
+        {
+          boutiques.map((b, i) => (
+            <>
+              {i > 0 ? ' · ' : ' '}
+              <a href={b.telephone.href}>
+                {b.quartier} {b.telephone.affichage}
+              </a>
+            </>
+          ))
+        }
+      </p>
+    </div>
+
+    <div class="demande__formulaire" data-reveal style="--delai: 0.12s">
+      <Form id="form-devis" sujet="Demande de devis : mariage ou événement" bouton="Envoyer ma demande de devis" merci="devis">
+        <fieldset class="groupe">
+          <legend class="groupe__titre">1. Votre événement</legend>
+          <div class="grille-champs">
+            <Champ
+              id="devis-type"
+              nom="type_evenement"
+              etiquette="Type d’événement"
+              options={typesEvenement.map((t) => ({ valeur: t.valeur, texte: t.texte, id: t.id }))}
+              vide="Choisir"
+              param="type"
+              requis
+              pleine
+            />
+            <Champ id="devis-date" nom="date_evenement" etiquette="Date de l’événement" type="date" minAujourdhui requis />
+            <Champ id="devis-invites" nom="nombre_invites" etiquette="Nombre d’invités" inputmode="numeric" autocomplete="off" />
+            <Champ id="devis-lieu" nom="lieu" etiquette="Lieu" autocomplete="off" aide="Salle, domaine, église, ville…" pleine />
+            <Champ
+              id="devis-budget"
+              nom="budget"
+              etiquette="Budget indicatif"
+              autocomplete="off"
+              aide="Une fourchette nous aide à vous proposer la bonne composition."
+              pleine
+            />
+          </div>
+        </fieldset>
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">2. Vos envies</legend>
+          <Champ
+            id="devis-description"
+            nom="description"
+            etiquette="Décrivez votre projet"
+            lignes={5}
+            aide="Ambiance, couleurs, fleurs aimées, ce que vous souhaitez fleurir : arche, tables, bouquet de mariée…"
+            requis
+          />
+        </fieldset>
+
+        <fieldset class="groupe">
+          <legend class="groupe__titre">3. Vos coordonnées</legend>
+          <div class="grille-champs">
+            <Champ id="devis-nom" nom="nom" etiquette="Prénom et nom" autocomplete="name" requis pleine />
+            <Champ id="devis-tel" nom="telephone" etiquette="Téléphone" type="tel" inputmode="tel" autocomplete="tel" requis />
+            <Champ id="devis-email" nom="email" etiquette="E-mail" type="email" inputmode="email" autocomplete="email" requis />
+          </div>
+        </fieldset>
+
+        <p slot="avant-envoi" class="demande__reponse">Nous vous répondons sous {delaiReponse}.</p>
+      </Form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .demande__grille {
+    display: grid;
+    gap: var(--s-7);
+    align-items: start;
+  }
+
+  @media (min-width: 1000px) {
+    .demande__grille {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: var(--s-8);
+    }
+
+    .demande__intro {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-6));
+    }
+  }
+
+  .demande__intro {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .demande__texte {
+    max-width: 30rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .demande__tel,
+  .demande__reponse {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .demande__formulaire {
+    padding: var(--s-5);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+  }
+
+  @media (min-width: 640px) {
+    .demande__formulaire {
+      padding: var(--s-7);
+    }
+  }
+
+  .demande__formulaire :global(.formulaire__corps) {
+    gap: var(--s-7);
+  }
+</style>

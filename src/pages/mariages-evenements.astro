@@ -1,0 +1,34 @@
+---
+/**
+ * Mariages et événements : réalisations, trois étapes, demande de devis (objectif unique de la page).
+ */
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import Galerie from '../components/evenements/Galerie.astro';
+import Etapes from '../components/Etapes.astro';
+import DemandeDevis from '../components/evenements/DemandeDevis.astro';
+import { etapesEvenement } from '../data/evenements';
+---
+
+<Base
+  titre="Fleurs de mariage et événements à Genève | Pearl"
+  description="Pearl, fleuriste à Genève, crée les fleurs de votre mariage ou de votre événement : arches, tables, bouquet de mariée. Demandez un devis sur mesure."
+>
+  <EnTetePage surtitre="Mariages et événements" photo="evenementArcheJardin" largeurs={[480, 720, 1080, 1300]}>
+    <Fragment slot="titre">Des fleurs pour vos <em>plus beaux jours</em></Fragment>
+    <p>
+      Mariages, cérémonies, réceptions : Pearl imagine et prépare vos compositions florales à Genève, avec les fleurs de
+      saison.
+    </p>
+    <Fragment slot="actions">
+      <a class="btn" href="#devis">Demander un devis</a>
+      <a class="btn btn--contour" href="#realisations">Voir les réalisations</a>
+    </Fragment>
+  </EnTetePage>
+
+  <Galerie />
+  <Etapes id="titre-etapes-evenement" surtitre="Comment ça marche" etapes={etapesEvenement}>
+    <Fragment slot="titre">De la première idée <em>au jour J</em></Fragment>
+  </Etapes>
+  <DemandeDevis />
+</Base>

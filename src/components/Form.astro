@@ -1,0 +1,178 @@
+---
+/**
+ * Formulaire réutilisable : tous les formulaires du site passent par ici (newsletter, commande, devis, contact).
+ * - Destination : PUBLIC_FORM_ENDPOINT (voir src/lib/formulaire.ts) : une seule à configurer.
+ * - Avec JavaScript : envoi sans quitter la page, message de confirmation à la place du formulaire.
+ * - Sans JavaScript : envoi classique (POST) vers le service de formulaires.
+ * - Anti-spam : champ piège invisible. Consentement : case à cocher obligatoire, avec lien vers la confidentialité.
+ * Le contenu des champs est passé dans le slot par défaut ; le texte de consentement dans le slot « consentement ».
+ */
+import { boutiques } from '../data/boutiques';
+import { endpoint, cleAcces } from '../lib/formulaire';
+import { cheminPropre } from '../lib/chemin';
+
+interface Props {
+  /** Identifiant unique (sert aux ids des champs de contrôle). */
+  id: string;
+  /** Objet du message reçu par Pearl, ex. « Newsletter : nouvelle inscription ». */
+  sujet: string;
+  /** Texte du bouton d'envoi. */
+  bouton: string;
+  /** Titre de la confirmation. */
+  succesTitre?: string;
+  /** Texte de la confirmation. */
+  succesTexte?: string;
+  /** Fond sombre : couleurs inversées. */
+  sombre?: boolean;
+  /** Type de demande : après l'envoi, on va sur /merci?type=… (sans quitter la page si absent). */
+  merci?: 'commande' | 'devis' | 'abonnement' | 'contact';
+}
+
+const {
+  id,
+  sujet,
+  bouton,
+  succesTitre = 'Merci, votre message est bien envoyé.',
+  succesTexte = 'Nous vous répondons dans les meilleurs délais.',
+  sombre = false,
+  merci,
+} = Astro.props;
+
+// Sans JavaScript, c'est le service de formulaires qui redirige : Web3Forms lit « redirect », Formspree « _next ».
+const urlMerci = merci && Astro.site ? new URL(`/merci?type=${merci}`, Astro.site).href : undefined;
+---
+
+<div class:list={['formulaire', { 'formulaire--sombre': sombre }]}>
+  <form
+    class="formulaire__corps"
+    method="post"
+    action={endpoint || undefined}
+    data-form
+    data-configure={endpoint ? 'oui' : 'non'}
+    data-merci={merci}
+    id={id}
+  >
+    <slot />
+
+    <!-- Champs de contrôle : sujet du message, clé Web3Forms le cas échéant, pièges anti-spam. -->
+    <input type="hidden" name="subject" value={sujet} />
+    <input type="hidden" name="page" value={cheminPropre(Astro.url.pathname)} />
+    {cleAcces && <input type="hidden" name="access_key" value={cleAcces} />}
+    {urlMerci && <input type="hidden" name={cleAcces ? 'redirect' : '_next'} value={urlMerci} />}
+    <div class="formulaire__piege" aria-hidden="true">
+      <label>
+        Ne pas remplir
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
+      </label>
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <label class="case">
+      <input type="checkbox" name="consentement" value="oui" required />
+      <span>
+        <slot name="consentement">
+          J’accepte que Pearl utilise mon adresse pour me répondre.
+        </slot>
+        {' '}<a href="/confidentialite">Politique de confidentialité</a>
+      </span>
+    </label>
+
+    <!-- Juste avant le bouton : réassurances et heure limite (règle de vente). -->
+    <slot name="avant-envoi" />
+
+    <button class:list={['btn', 'formulaire__envoi', { 'btn--clair': sombre }]} type="submit">
+      <span data-form-libelle>{bouton}</span>
+    </button>
+
+    <p class="formulaire__erreur" data-form-erreur role="alert" hidden>
+      L’envoi n’a pas abouti. Vous pouvez nous appeler ou nous écrire directement :
+      {
+        boutiques.map((b, i) => (
+          <>
+            {i > 0 && ' · '}
+            {b.quartier} <a href={b.telephone.href}>{b.telephone.affichage}</a>,{' '}
+            <a href={`mailto:${b.email}`}>{b.email}</a>
+          </>
+        ))
+      }.
+    </p>
+  </form>
+
+  <div class="formulaire__succes" data-form-succes role="status" tabindex="-1" hidden>
+    <p class="formulaire__succes-titre">{succesTitre}</p>
+    <p>{succesTexte}</p>
+  </div>
+</div>
+
+<script>
+  import '../scripts/champs';
+  import '../scripts/formulaire';
+</script>
+
+<style>
+  .formulaire__corps {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  /* Pièges anti-spam : hors écran, jamais visibles ni atteignables au clavier. */
+  .formulaire__piege {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .formulaire__envoi {
+    justify-self: start;
+  }
+
+  @media (max-width: 479.98px) {
+    .formulaire__envoi {
+      justify-self: stretch;
+    }
+  }
+
+  .formulaire__erreur {
+    font-size: var(--fs-small);
+    padding: var(--s-4);
+    border: 1px solid currentColor;
+    border-radius: var(--r-md);
+  }
+
+  .formulaire__succes {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-5);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire-carte);
+    color: var(--encre);
+  }
+
+  .formulaire--sombre .formulaire__succes {
+    border-color: var(--trait-sombre);
+    background: rgb(247 243 236 / 0.06);
+    color: var(--sur-sombre);
+  }
+
+  .formulaire__succes-titre {
+    font-family: var(--font-serif);
+    font-size: 1.75rem;
+    line-height: 1.1;
+  }
+
+  .formulaire__succes:focus {
+    outline: none;
+  }
+
+  /* Texte d'aide et liens, lisibles sur fond sombre. */
+  .formulaire--sombre :global(a) {
+    color: var(--ivoire);
+  }
+
+  .formulaire--sombre {
+    --focus: var(--or-clair);
+  }
+</style>

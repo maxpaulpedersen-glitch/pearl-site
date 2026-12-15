@@ -1,0 +1,325 @@
+---
+/**
+ * Gabarit des pages de texte long (mentions légales, confidentialité) : en-tête, sommaire cliquable
+ * (sur ordinateur, il reste visible pendant la lecture) et colonne de texte à largeur de lecture confortable.
+ *
+ * Contenu attendu dans le slot par défaut : des <section id="…"> avec un <h2> chacune.
+ * Classes de contenu disponibles (définies ici, valables dans le slot) :
+ *   .fiche       liste de définition « libellé / valeur » (dl)
+ *   .cartes      liste de cartes sobres (ul > li)
+ * Le titre se passe dans le slot « titre » pour pouvoir mettre un mot en italique : <em>…</em>.
+ */
+interface Props {
+  surtitre: string;
+  /** Sommaire : une entrée par section du contenu (l'id doit exister). */
+  sommaire: readonly { id: string; libelle: string }[];
+  /** Date de la dernière version, déjà mise en forme. */
+  miseAJour: string;
+}
+
+const { surtitre, sommaire, miseAJour } = Astro.props;
+---
+
+<header class="texte-entete">
+  <div class="conteneur texte-entete__contenu">
+    <p class="surtitre texte-entete__a" style="--n: 0">{surtitre}</p>
+    <h1 class="texte-entete__a" style="--n: 1"><slot name="titre" /></h1>
+    <div class="texte-entete__intro texte-entete__a" style="--n: 2"><slot name="intro" /></div>
+    <p class="texte-entete__date texte-entete__a" style="--n: 3">Dernière mise à jour : {miseAJour}</p>
+  </div>
+</header>
+
+<div class="texte fond-carte">
+  <div class="conteneur texte__grille">
+    <nav class="sommaire" aria-labelledby="sommaire-titre">
+      <p class="sommaire__titre" id="sommaire-titre">Sur cette page</p>
+      <ol>
+        {sommaire.map((s) => <li><a href={`#${s.id}`}>{s.libelle}</a></li>)}
+      </ol>
+    </nav>
+
+    <div class="texte__corps">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .texte-entete {
+    padding-block: var(--s-8) var(--s-7);
+  }
+
+  @media (min-width: 900px) {
+    .texte-entete {
+      padding-block: var(--s-9) var(--s-8);
+    }
+  }
+
+  .texte-entete__contenu {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .texte-entete__intro {
+    max-width: 36rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .texte-entete__date {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  /* Montée en fondu à l'ouverture (coupée en mouvement réduit par base.css). */
+  .texte-entete__a {
+    animation: texte-monter 0.8s var(--ease) both;
+    animation-delay: calc(var(--n, 0) * 0.09s);
+  }
+
+  @keyframes texte-monter {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* — Corps — */
+  .texte {
+    padding-block: var(--s-7) var(--section-y);
+    border-top: 1px solid var(--trait);
+  }
+
+  .texte__grille {
+    display: grid;
+    gap: var(--s-7);
+  }
+
+  @media (min-width: 900px) {
+    .texte {
+      padding-top: var(--s-8);
+    }
+
+    .texte__grille {
+      grid-template-columns: 15rem minmax(0, 1fr);
+      gap: var(--s-8);
+      align-items: start;
+    }
+  }
+
+  /* — Sommaire : pastilles sur téléphone, liste fixe sur ordinateur — */
+  .sommaire__titre {
+    margin-bottom: var(--s-3);
+    font-size: var(--fs-eyebrow);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--or-texte);
+  }
+
+  .sommaire ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    list-style: none;
+  }
+
+  .sommaire a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--s-4);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-pill);
+    background: var(--ivoire);
+    font-size: var(--fs-small);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+
+  .sommaire a:hover {
+    border-color: var(--encre);
+  }
+
+  @media (min-width: 900px) {
+    .sommaire {
+      position: sticky;
+      top: calc(var(--header-h) + var(--s-6));
+    }
+
+    .sommaire ol {
+      display: grid;
+      gap: 0;
+    }
+
+    .sommaire a {
+      min-height: 2.75rem;
+      padding: var(--s-2) 0;
+      border: 0;
+      border-bottom: 1px solid var(--trait);
+      border-radius: 0;
+      background: none;
+      font-size: var(--fs-small);
+      font-weight: 400;
+      color: var(--gris);
+    }
+
+    .sommaire li:first-child a {
+      border-top: 1px solid var(--trait);
+    }
+
+    .sommaire a:hover {
+      color: var(--encre);
+      border-color: var(--trait);
+    }
+  }
+
+  /* — Texte : largeur de lecture, rythme vertical — */
+  .texte__corps {
+    max-width: var(--largeur-texte);
+  }
+
+  .texte__corps :global(section + section) {
+    margin-top: var(--s-8);
+  }
+
+  .texte__corps :global(h2) {
+    font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.5rem);
+    margin-bottom: var(--s-4);
+  }
+
+  .texte__corps :global(h3) {
+    margin: var(--s-6) 0 var(--s-2);
+    font-family: var(--font-texte);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+
+  .texte__corps :global(p),
+  .texte__corps :global(li),
+  .texte__corps :global(dd) {
+    color: var(--encre);
+  }
+
+  .texte__corps :global(p + p),
+  .texte__corps :global(p + ul),
+  .texte__corps :global(ul + p) {
+    margin-top: var(--s-4);
+  }
+
+  .texte__corps :global(ul:not(.cartes)) {
+    padding-left: 1.25rem;
+  }
+
+  .texte__corps :global(ul:not(.cartes) li + li) {
+    margin-top: var(--s-2);
+  }
+
+  .texte__corps :global(a:not(.btn)) {
+    text-decoration-line: underline;
+    text-decoration-color: var(--or);
+    text-decoration-thickness: 2px;
+  }
+
+  .texte__corps :global(a:not(.btn):hover) {
+    text-decoration-color: var(--encre);
+  }
+
+  /* Téléphones et e-mails des fiches et cartes : zone de toucher confortable sur mobile. */
+  .texte__corps :global(.cartes a:not(.btn)),
+  .texte__corps :global(.fiche a:not(.btn)) {
+    display: inline-block;
+    padding-block: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* — Fiche : libellé / valeur — */
+  .texte__corps :global(.fiche) {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid var(--trait);
+  }
+
+  .texte__corps :global(.fiche > div) {
+    display: grid;
+    gap: var(--s-1) var(--s-5);
+    padding-block: var(--s-4);
+    border-bottom: 1px solid var(--trait);
+  }
+
+  @media (min-width: 640px) {
+    .texte__corps :global(.fiche > div) {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+
+  .texte__corps :global(.fiche dt) {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .texte__corps :global(.fiche dd) {
+    margin: 0;
+  }
+
+  /* — Cartes sobres (boutiques, prestataires) — */
+  .texte__corps :global(.cartes) {
+    display: grid;
+    gap: var(--s-4);
+    list-style: none;
+  }
+
+  .texte__corps :global(.cartes > li) {
+    padding: var(--s-5);
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire);
+  }
+
+  .texte__corps :global(.cartes h3) {
+    margin: 0 0 var(--s-2);
+  }
+
+  .texte__corps :global(.cartes p + p) {
+    margin-top: var(--s-2);
+  }
+
+  .texte__corps :global(.cartes .fiche) {
+    margin-top: var(--s-3);
+  }
+
+  .texte__corps :global(.cartes .fiche > div) {
+    padding-block: var(--s-3);
+  }
+
+  @media (min-width: 640px) {
+    .texte__corps :global(.cartes .fiche > div) {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+
+  .texte__corps :global(.cartes .fiche dt),
+  .texte__corps :global(.cartes .fiche dd) {
+    font-size: var(--fs-small);
+  }
+
+  /* Résumé en tête de la politique de confidentialité. */
+  .texte__corps :global(.essentiel) {
+    padding: var(--s-5);
+    border-radius: var(--r-md);
+    background: var(--sable);
+    --or-texte: #74653E;
+  }
+
+  .texte__corps :global(.essentiel ul) {
+    margin-top: var(--s-3);
+  }
+</style>

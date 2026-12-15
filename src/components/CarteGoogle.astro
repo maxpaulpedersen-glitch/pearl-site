@@ -1,0 +1,100 @@
+---
+/**
+ * Carte Google Maps d'une boutique (iframe, mode « place », chargée seulement à l'approche : loading="lazy").
+ * Avec une clé PUBLIC_GOOGLE_MAPS_KEY : Maps Embed API officielle. Sans clé : iframe publique sans clé,
+ * qui fonctionne aussi (voir .env.example). Le halo qui pulse est posé sur la pointe du repère.
+ */
+import type { Boutique } from '../data/boutiques';
+
+interface Props {
+  boutique: Boutique;
+}
+
+const { boutique } = Astro.props;
+const cle = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY;
+const requete = encodeURIComponent(boutique.maps.requete);
+const src = cle
+  ? `https://www.google.com/maps/embed/v1/place?key=${cle}&q=${requete}&zoom=16&language=fr`
+  : `https://www.google.com/maps?q=${requete}&z=16&hl=fr&output=embed`;
+---
+
+<div class="carte-google">
+  <iframe
+    src={src}
+    title={`Carte Google Maps : ${boutique.nom}, ${boutique.adresse.rue}`}
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+  <span class="halo" aria-hidden="true"><span></span><span></span></span>
+</div>
+
+<style>
+  .carte-google {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--sable);
+  }
+
+  /* La carte est rognée par son cadre : l'anneau de focus se dessine à l'intérieur pour rester visible. */
+  iframe:focus-visible {
+    outline-offset: -3px;
+  }
+
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* Halo : deux anneaux qui s'ouvrent à tour de rôle autour de la pointe du repère (centre de la carte). */
+  .halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .halo span {
+    position: absolute;
+    left: -1.75rem;
+    top: -1.75rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 2px solid var(--or);
+    border-radius: 50%;
+    opacity: 0;
+    animation: pulser 3s ease-out infinite;
+  }
+
+  .halo span:nth-child(2) {
+    animation-delay: 1.5s;
+  }
+
+  @keyframes pulser {
+    0% {
+      transform: scale(0.25);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .halo span {
+      animation: none;
+      opacity: 0.55;
+      transform: scale(0.6);
+    }
+
+    .halo span:nth-child(2) {
+      display: none;
+    }
+  }
+</style>

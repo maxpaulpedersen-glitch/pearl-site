@@ -1,0 +1,272 @@
+---
+/**
+ * Groupe de cartes à choisir (vrais boutons radio) : tailles, formules, rythmes, mode de réception.
+ * - Le bouton radio natif reste dans la page, invisible mais couvrant toute la carte : clavier (flèches),
+ *   lecteurs d'écran et envoi du formulaire fonctionnent sans JavaScript.
+ * - `data-id` permet de présélectionner depuis l'adresse (?taille=genereux) : voir src/scripts/champs.ts.
+ * - `defaut` : option présélectionnée (effet d'ancrage : la taille du milieu).
+ * - `compact` : version en trois cases serrées, pour les cartes de bouquets.
+ */
+export interface OptionChoix {
+  /** Identifiant court, sert à présélectionner et à afficher/masquer des blocs (data-id). */
+  id: string;
+  /** Valeur envoyée à Pearl. Par défaut : le titre (lisible dans l'e-mail reçu). */
+  valeur?: string;
+  titre: string;
+  description?: string;
+  /** Prix déjà formaté, sans « CHF » (le composant l'ajoute). */
+  prix?: string;
+  badge?: string;
+  defaut?: boolean;
+  /** Mot repris dans le bouton de commande (ex. « généreux »), via data-libelle. */
+  libelle?: string;
+}
+
+interface Props {
+  /** Attribut name des boutons radio. */
+  nom: string;
+  legende: string;
+  options: readonly OptionChoix[];
+  /** Nombre de colonnes à partir de 640 px. */
+  colonnes?: 2 | 3;
+  compact?: boolean;
+  requis?: boolean;
+  legendeCachee?: boolean;
+  /** Nom du paramètre d'adresse qui présélectionne ce groupe (ex. « taille »). */
+  param?: string;
+  /** Utiliser l'identifiant (data-id) comme valeur envoyée, au lieu du titre. */
+  valeurParId?: boolean;
+}
+
+const {
+  nom,
+  legende,
+  options,
+  colonnes = 3,
+  compact = false,
+  requis = false,
+  legendeCachee = false,
+  param,
+  valeurParId = false,
+} = Astro.props;
+---
+
+<fieldset class:list={['choix', { 'choix--compact': compact }]} data-colonnes={colonnes} data-param={param}>
+  <legend class:list={['choix__legende', { 'visually-hidden': legendeCachee }]}>{legende}</legend>
+  {
+    options.map((o) => (
+      <label class="choix__carte">
+        <input
+          type="radio"
+          name={nom}
+          value={o.valeur ?? (valeurParId ? o.id : o.titre)}
+          checked={o.defaut}
+          required={requis}
+          data-id={o.id}
+          data-libelle={o.libelle}
+        />
+        <span class="choix__marque" aria-hidden="true" />
+        <span class="choix__texte">
+          <span class="choix__nom">{o.titre}</span>
+          {o.description && <span class="choix__desc">{o.description}</span>}
+        </span>
+        {o.prix && <span class="choix__prix">CHF&nbsp;{o.prix}</span>}
+        {o.badge && <span class="choix__badge">{o.badge}</span>}
+      </label>
+    ))
+  }
+</fieldset>
+
+<style>
+  .choix {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .choix__legende {
+    padding: 0;
+    margin-bottom: var(--s-3);
+    font-weight: 600;
+  }
+
+  .choix__carte {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: var(--s-4);
+    min-height: 4rem;
+    padding: var(--s-3) var(--s-4);
+    border: 1.5px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire);
+    cursor: pointer;
+    transition:
+      border-color 0.25s var(--ease),
+      background-color 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
+  }
+
+  /* Le vrai bouton radio : invisible, il couvre toute la carte. L'indicateur visible est .choix__marque. */
+  .choix__carte input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .choix__marque {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1.5px solid var(--gris);
+    border-radius: 50%;
+    background: transparent;
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+
+  .choix__texte {
+    display: grid;
+    line-height: 1.25;
+  }
+
+  .choix__nom {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .choix__desc {
+    font-size: var(--fs-small);
+    color: var(--gris);
+  }
+
+  .choix__prix {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .choix__badge {
+    position: absolute;
+    top: -0.75rem;
+    right: var(--s-4);
+    padding: 0.15rem 0.7rem;
+    border-radius: var(--r-pill);
+    background: var(--vert-nuit);
+    color: var(--ivoire);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+
+  /* Option choisie : bord encre, pastille pleine. */
+  .choix__carte:has(input:checked) {
+    border-color: var(--encre);
+    background: var(--ivoire-carte);
+    box-shadow: 0 0 0 1px var(--encre);
+  }
+
+  .choix__carte:has(input:checked) .choix__marque {
+    border-color: var(--encre);
+    background: var(--encre);
+    box-shadow: inset 0 0 0 3px var(--ivoire-carte);
+  }
+
+  .choix__carte:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .choix__carte:hover {
+      border-color: var(--gris);
+    }
+
+    .choix__carte:has(input:checked):hover {
+      border-color: var(--encre);
+    }
+  }
+
+  /* Plusieurs colonnes quand la place le permet : l'option du milieu reste mise en avant. */
+  @media (min-width: 640px) {
+    .choix {
+      grid-template-columns: repeat(var(--colonnes, 3), 1fr);
+    }
+
+    .choix[data-colonnes='2'] {
+      --colonnes: 2;
+    }
+
+    .choix__legende {
+      grid-column: 1 / -1;
+    }
+
+    .choix__carte {
+      grid-template-columns: 1fr;
+      /* La rangée du texte absorbe l'écart : les prix restent alignés en bas des cartes. */
+      grid-template-rows: auto 1fr auto;
+      row-gap: var(--s-2);
+      align-items: start;
+      padding: var(--s-4);
+    }
+
+    .choix__marque {
+      justify-self: start;
+    }
+
+    .choix__badge {
+      right: 50%;
+      transform: translateX(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* — Version compacte : trois cases serrées (cartes de bouquets) — */
+  .choix--compact {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-2);
+  }
+
+  .choix--compact .choix__legende {
+    grid-column: 1 / -1;
+    margin-bottom: var(--s-1);
+    font-size: var(--fs-small);
+  }
+
+  .choix--compact .choix__carte {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    align-items: center;
+    row-gap: 0.1rem;
+    min-height: 3.5rem;
+    padding: var(--s-2) var(--s-1);
+    text-align: center;
+  }
+
+  .choix--compact .choix__marque,
+  .choix--compact .choix__badge {
+    display: none;
+  }
+
+  .choix--compact .choix__nom {
+    font-size: 1.125rem;
+  }
+
+  .choix--compact .choix__prix {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--gris);
+  }
+</style>

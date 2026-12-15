@@ -1,0 +1,183 @@
+---
+/**
+ * Page de remerciement, après chaque formulaire (commande, devis, abonnement, contact) : /merci?type=commande.
+ * Elle indique le délai de réponse et renvoie vers Instagram. Après une commande, elle propose l'abonnement
+ * (« Recevez ce bouquet chaque semaine ? »).
+ * Sans JavaScript (ou sans paramètre), le texte général s'affiche et l'offre d'abonnement reste visible ;
+ * avec JavaScript, la variante du bon type remplace le texte général (src/scripts/merci.ts).
+ * Page non indexée : elle n'a de sens qu'après l'envoi d'un formulaire.
+ */
+import Base from '../layouts/Base.astro';
+import { boutiques, reseaux } from '../data/boutiques';
+import { delaiReponse, heureLimite } from '../data/commerce';
+
+const variantes = [
+  {
+    id: 'commande',
+    titre: 'Merci, <em>votre commande est bien reçue</em>',
+    texte: `Nous la confirmons par téléphone ou par e-mail sous ${delaiReponse}. Pour une livraison aujourd’hui, commandez avant ${heureLimite} et appelez-nous : c’est le plus sûr.`,
+  },
+  {
+    id: 'devis',
+    titre: 'Merci, <em>votre demande de devis est bien reçue</em>',
+    texte: `Nous revenons vers vous avec une proposition sous ${delaiReponse}. En attendant, retrouvez nos réalisations sur Instagram.`,
+  },
+  {
+    id: 'abonnement',
+    titre: 'Merci, <em>votre demande d’abonnement est bien reçue</em>',
+    texte: `Nous vous répondons sous ${delaiReponse} pour confirmer le prix et la date de la première livraison.`,
+  },
+  {
+    id: 'contact',
+    titre: 'Merci, <em>votre message est bien envoyé</em>',
+    texte: `Nous vous répondons sous ${delaiReponse}.`,
+  },
+] as const;
+---
+
+<Base titre="Message envoyé | Pearl" description="Merci : votre demande a bien été envoyée à Pearl, fleuriste à Genève." noindex>
+  <section class="section merci" data-merci aria-labelledby="titre-merci">
+    <div class="conteneur merci__contenu">
+      <svg class="merci__icone" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="32" r="28" pathLength="100" />
+        <path d="M20 33l8 8 16-18" pathLength="100" />
+      </svg>
+
+      {
+        variantes.map((v) => (
+          <div class="merci__variante" data-type={v.id} hidden={v.id !== 'contact'}>
+            <h1 id={v.id === 'contact' ? 'titre-merci' : undefined} tabindex="-1" set:html={v.titre} />
+            <p class="merci__texte">{v.texte}</p>
+          </div>
+        ))
+      }
+
+      <div class="merci__actions">
+        {
+          boutiques.map((b, i) => (
+            <a class={i === 0 ? 'btn' : 'btn btn--contour'} href={b.telephone.href}>
+              Appeler {b.quartier}
+              <span class="visually-hidden"> : {b.telephone.affichage}</span>
+            </a>
+          ))
+        }
+        <a class="btn btn--contour" href={reseaux.instagram.url} target="_blank" rel="noopener noreferrer">
+          Instagram {reseaux.instagram.identifiant}
+          <span class="visually-hidden"> (s’ouvre dans un nouvel onglet)</span>
+        </a>
+      </div>
+
+      <aside class="merci__abo" data-merci-abo aria-labelledby="titre-abo">
+        <h2 id="titre-abo">Recevez ce bouquet <em>chaque semaine</em>&nbsp;?</h2>
+        <p>Un bouquet de saison, livré à Genève ou à retirer en boutique, à votre rythme.</p>
+        <a class="btn" href="/abonnements">Découvrir l’abonnement</a>
+      </aside>
+
+      <p class="merci__retour"><a href="/">Retour à l’accueil</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .merci__contenu {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-5);
+    max-width: 52rem;
+    padding-block: var(--s-7);
+    text-align: center;
+  }
+
+  /* Icône : cercle puis coche qui se dessinent à l'ouverture (coupé en mouvement réduit). */
+  .merci__icone {
+    width: 4.5rem;
+    height: 4.5rem;
+    fill: none;
+    stroke: var(--or-texte);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .merci__icone circle,
+  .merci__icone path {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .merci__icone circle {
+      animation: merci-trace 1s var(--ease) both;
+    }
+
+    .merci__icone path {
+      animation: merci-trace 0.7s var(--ease) 0.7s both;
+    }
+  }
+
+  @keyframes merci-trace {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .merci__variante {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .merci__variante h1 {
+    font-size: var(--fs-h2);
+    outline: none;
+  }
+
+  .merci__texte {
+    max-width: 38rem;
+    margin-inline: auto;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .merci__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-3);
+  }
+
+  .merci__abo {
+    display: grid;
+    justify-items: center;
+    gap: var(--s-3);
+    width: 100%;
+    margin-top: var(--s-5);
+    padding: var(--s-6);
+    border-radius: var(--r-md);
+    background: var(--sable);
+  }
+
+  .merci__abo h2 {
+    font-size: var(--fs-h3);
+  }
+
+  .merci__abo p {
+    color: var(--gris);
+  }
+
+  .merci__abo .btn {
+    margin-top: var(--s-2);
+  }
+
+  .merci__retour a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    font-size: var(--fs-small);
+  }
+</style>
+
+<script>
+  import '../scripts/merci';
+</script>

@@ -1,0 +1,156 @@
+---
+/**
+ * « Venez nous voir » : les deux boutiques. Données : src/data/boutiques.ts (source unique).
+ * Chaque carte : carte Google, nom, accroche, statut ouvert/fermé en direct (heure de Genève),
+ * horaires avec la ligne du jour en gras, adresse, boutons Appeler / Itinéraire / E-mail.
+ * Les deux cartes partagent leurs lignes (subgrid) : les tableaux d'horaires restent alignés.
+ */
+import { boutiques, adresseLigne } from '../../data/boutiques';
+import CarteGoogle from '../CarteGoogle.astro';
+import StatutBoutique from '../StatutBoutique.astro';
+import Horaires from '../Horaires.astro';
+
+const itineraire = (requete: string) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(requete)}`;
+---
+
+<section class="section fond-carte voir" id="boutiques" aria-labelledby="titre-boutiques">
+  <div class="conteneur">
+    <header class="voir__entete">
+      <p class="surtitre" data-reveal>Nos boutiques</p>
+      <h2 id="titre-boutiques" data-reveal style="--delai: 0.08s">Venez nous <em>voir</em></h2>
+      <p class="voir__texte" data-reveal style="--delai: 0.16s">
+        Deux boutiques à Genève, un même soin. Passez nous voir, appelez-nous ou écrivez-nous.
+      </p>
+    </header>
+
+    <div class="voir__liste">
+      {
+        boutiques.map((b, i) => (
+          <article class="boutique" data-reveal style={`--delai: ${i * 0.12}s`}>
+            <div class="boutique__carte">
+              <CarteGoogle boutique={b} />
+            </div>
+            <div class="boutique__titre">
+              <p class="surtitre">{b.surtitre}</p>
+              <h3>{b.nom}</h3>
+            </div>
+            <p class="boutique__accroche">
+              {b.accroche}
+              {b.surface && ` (${b.surface})`}
+            </p>
+            <StatutBoutique boutique={b} />
+            <Horaires boutique={b} />
+            <address class="boutique__adresse">{adresseLigne(b)}</address>
+            <div class="boutique__actions">
+              <a class="btn" href={b.telephone.href}>
+                Appeler<span class="visually-hidden"> {b.nom}, {b.telephone.affichage}</span>
+              </a>
+              <a class="btn btn--contour" href={itineraire(b.maps.requete)} target="_blank" rel="noopener noreferrer">
+                Itinéraire<span class="visually-hidden"> vers {b.nom} (s’ouvre dans un nouvel onglet)</span>
+              </a>
+              <a class="btn btn--contour" href={`mailto:${b.email}`}>
+                E-mail<span class="visually-hidden"> à {b.nom}</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .voir__entete {
+    display: grid;
+    gap: var(--s-3);
+    margin-bottom: var(--s-7);
+  }
+
+  .voir__texte {
+    max-width: 36rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .voir__liste {
+    display: grid;
+    gap: 0;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 900px) {
+    .voir__liste {
+      grid-template-columns: repeat(2, 1fr);
+      column-gap: var(--s-5);
+    }
+  }
+
+  /* Chaque carte occupe 7 lignes de la grille parente : lignes communes, tableaux alignés. */
+  .boutique {
+    grid-row: span 7;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: var(--s-4);
+    padding-inline: var(--s-5);
+    overflow: hidden;
+    border: 1px solid var(--trait);
+    border-radius: var(--r-md);
+    background: var(--ivoire);
+  }
+
+  @media (min-width: 640px) {
+    .boutique {
+      padding-inline: var(--s-6);
+    }
+  }
+
+  .boutique + .boutique {
+    margin-top: var(--s-5);
+  }
+
+  @media (min-width: 900px) {
+    .boutique + .boutique {
+      margin-top: 0;
+    }
+  }
+
+  .boutique__carte {
+    /* Carte pleine largeur : on annule le retrait latéral de la carte. */
+    margin-inline: calc(var(--s-5) * -1);
+    aspect-ratio: 16 / 10;
+  }
+
+  @media (min-width: 640px) {
+    .boutique__carte {
+      margin-inline: calc(var(--s-6) * -1);
+    }
+  }
+
+  .boutique__titre {
+    display: grid;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+
+  .boutique__accroche {
+    color: var(--gris);
+  }
+
+  .boutique__adresse {
+    font-weight: 500;
+  }
+
+  .boutique__actions {
+    display: grid;
+    gap: var(--s-3);
+    padding-bottom: var(--s-6);
+  }
+
+  @media (min-width: 480px) {
+    .boutique__actions {
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+    }
+  }
+</style>

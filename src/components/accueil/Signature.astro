@@ -1,0 +1,260 @@
+---
+/**
+ * « La signature Pearl » : quatre icônes dorées au trait.
+ *  - Dessin : chaque tracé a pathLength="1" ; stroke-dasharray / stroke-dashoffset le « dessinent »
+ *    quand le bloc entre à l'écran (src/scripts/dessin.ts ajoute .est-dessine, une seule fois).
+ *  - Puis les icônes « respirent » doucement. Une grande fleur en filigrane tourne en 90 s.
+ *  - Mouvement réduit : tout est affiché d'emblée, rien ne bouge. Sans JavaScript : idem.
+ * Les tracés sont dessinés pour ce site (les maquettes n'ont pas été fournies).
+ */
+import { signature } from '../../data/accueil';
+
+/** Un tracé par élément du dessin ; l'ordre donne le décalage de départ. */
+const icones: Record<string, string[]> = {
+  // Goutte d'eau, reflet, trait d'eau
+  fraicheur: [
+    'M32 8C32 8 17 25 17 37a15 15 0 0 0 30 0C47 25 32 8 32 8Z',
+    'M25 38a7.5 7.5 0 0 0 6.5 7.4',
+    'M22 57H42',
+  ],
+  // Cycle des saisons : arc fléché autour d'une feuille
+  saisons: [
+    'M54 32A22 22 0 1 1 32 10',
+    'M28 6l5 4-5 4',
+    'M32 20C42 26 44 38 32 46C20 38 22 26 32 20Z',
+    'M32 25V46',
+  ],
+  // Bouquet lié à la main : trois fleurs, tiges, nœud
+  main: [
+    'M17.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0',
+    'M27.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0',
+    'M37.5 17a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0',
+    'M32 46C28 38 24 30 22 21.5',
+    'M32 46V16.5',
+    'M32 46C36 38 40 30 42 21.5',
+    'M32 46C25 42 21 47 24 51C27 54 31 50 32 46C33 50 37 54 40 51C43 47 39 42 32 46Z',
+    'M30 52l-4 7M34 52l4 7',
+  ],
+  // Vase, tige, fleur et feuilles, niveau d'eau
+  vase: [
+    'M25 33C25 29 39 29 39 33C39 40 45 43 45 51C45 54 43 56 40 56H24C21 56 19 54 19 51C19 43 25 40 25 33Z',
+    'M32 31V14',
+    'M27 9a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
+    'M32 27C26 26 22 22 21 17C26 17 31 20 32 27Z',
+    'M32 23C38 22 42 18 43 13C38 13 33 16 32 23Z',
+    'M24 45H40',
+  ],
+};
+
+/** Fleur en filigrane : 12 grands pétales + 12 petits décalés de 15°. */
+const angles = Array.from({ length: 12 }, (_, i) => i * 30);
+---
+
+<section class="signature fond-nuit section" aria-labelledby="titre-signature">
+  <svg class="signature__filigrane" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="fil-grand">
+        <path d="M0-14C11-34 11-72 0-108C-11-72-11-34 0-14Z"></path>
+        <path d="M0-34V-92"></path>
+      </g>
+      <g id="fil-petit">
+        <path d="M0-10C8-24 8-48 0-66C-8-48-8-24 0-10Z"></path>
+      </g>
+    </defs>
+    {angles.map((a) => <use href="#fil-grand" transform={`rotate(${a})`}></use>)}
+    {angles.map((a) => <use href="#fil-petit" transform={`rotate(${a + 15})`}></use>)}
+    <circle r="10"></circle>
+    <circle r="5"></circle>
+    <circle r="113" stroke-dasharray="0.4 4.6" stroke-linecap="round"></circle>
+    <circle r="117"></circle>
+  </svg>
+
+  <div class="conteneur">
+    <header class="signature__entete">
+      <p class="surtitre" data-reveal>La signature Pearl</p>
+      <h2 id="titre-signature" data-reveal style="--delai: 0.08s">
+        Une fleur Pearl, <em>ça se reconnaît</em>
+      </h2>
+    </header>
+
+    <ul class="signature__liste">
+      {
+        signature.map((s, i) => (
+          <li class="element" data-reveal data-dessin style={`--delai: ${i * 0.12}s`}>
+            <svg class="icone" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              {icones[s.id].map((d) => (
+                <path pathLength="1" d={d} />
+              ))}
+            </svg>
+            <div class="element__texte">
+              <h3>{s.titre}</h3>
+              <p>{s.texte}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .signature {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* — Fleur en filigrane, derrière le contenu — */
+  .signature__filigrane {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -22%;
+    width: min(64rem, 135vw);
+    height: auto;
+    translate: 0 -50%;
+    fill: none;
+    stroke: var(--or);
+    stroke-width: 0.5;
+    opacity: 0.32;
+    pointer-events: none;
+    animation: tourner 90s linear infinite;
+  }
+
+  @keyframes tourner {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .signature__entete {
+    display: grid;
+    gap: var(--s-3);
+    margin-bottom: var(--s-8);
+  }
+
+  .signature h2 em {
+    color: var(--creme-titre);
+  }
+
+  .signature__liste {
+    list-style: none;
+    display: grid;
+    gap: var(--s-6);
+  }
+
+  @media (min-width: 640px) {
+    .signature__liste {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s-7) var(--s-6);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .signature__liste {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .element {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    align-items: start;
+    gap: var(--s-4);
+  }
+
+  @media (min-width: 640px) {
+    .element {
+      grid-template-columns: 1fr;
+      gap: var(--s-5);
+    }
+  }
+
+  .element h3 {
+    margin-bottom: var(--s-2);
+    font-size: 1.75rem;
+    color: var(--ivoire);
+  }
+
+  .element p {
+    color: var(--sur-sombre-doux);
+    font-size: var(--fs-small);
+  }
+
+  /* — Icônes : trait doré qui se dessine, puis respire — */
+  .icone {
+    width: 4rem;
+    height: 4rem;
+    transform-origin: 50% 55%;
+    overflow: visible;
+  }
+
+  @media (min-width: 640px) {
+    .icone {
+      width: 5rem;
+      height: 5rem;
+    }
+  }
+
+  .icone path {
+    fill: none;
+    stroke: var(--or-clair);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Caché seulement avec JavaScript et sans « mouvement réduit » : sinon, tout reste visible.
+     « 1 2 » (trait de 1, vide de 2) évite le point que les extrémités arrondies dessineraient à zéro. */
+  :global(.js) .icone path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+  }
+
+  :global(.js) .est-dessine .icone path {
+    animation: dessiner 1.7s var(--ease) forwards;
+  }
+
+  :global(.js) .est-dessine .icone path:nth-child(2) { animation-delay: 0.18s; }
+  :global(.js) .est-dessine .icone path:nth-child(3) { animation-delay: 0.36s; }
+  :global(.js) .est-dessine .icone path:nth-child(4) { animation-delay: 0.54s; }
+  :global(.js) .est-dessine .icone path:nth-child(5) { animation-delay: 0.72s; }
+  :global(.js) .est-dessine .icone path:nth-child(6) { animation-delay: 0.9s; }
+  :global(.js) .est-dessine .icone path:nth-child(7) { animation-delay: 1.08s; }
+  :global(.js) .est-dessine .icone path:nth-child(8) { animation-delay: 1.26s; }
+
+  :global(.js) .est-dessine .icone {
+    animation: respirer 6s ease-in-out 3.2s infinite;
+  }
+
+  @keyframes dessiner {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes respirer {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signature__filigrane {
+      animation: none;
+    }
+
+    :global(.js) .icone path {
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+    }
+
+    :global(.js) .est-dessine .icone {
+      animation: none;
+    }
+  }
+</style>

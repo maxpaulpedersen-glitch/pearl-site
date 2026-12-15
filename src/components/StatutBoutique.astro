@@ -1,0 +1,17 @@
+---
+import type { Boutique } from '../data/boutiques';
+
+interface Props {
+  boutique: Boutique;
+}
+const { boutique } = Astro.props;
+---
+
+<!--
+  Texte rempli par src/scripts/statut.ts à l'heure de Genève (« Ouvert jusqu’à 19 h »…).
+  Rien n'est affiché tant que le script n'a pas calculé, pour ne jamais montrer un statut périmé
+  (le site est statique : le serveur ne connaît pas l'heure du visiteur).
+-->
+<p class="statut" data-statut data-horaires={JSON.stringify(boutique.horaires)}>
+  <span data-statut-texte>&nbsp;</span>
+</p>

@@ -1,0 +1,99 @@
+---
+/**
+ * Un champ de formulaire : étiquette toujours visible et liée au champ (<label for>), mention
+ * « facultatif » plutôt qu'astérisque, aide liée par aria-describedby.
+ * Types : texte, e-mail, téléphone, date… ; `lignes` pour une zone de texte ; `options` pour une liste.
+ */
+export interface OptionListe {
+  /** Valeur envoyée à Pearl (lisible dans l'e-mail reçu). */
+  valeur: string;
+  texte: string;
+  /** Identifiant court, pour présélectionner depuis l'adresse (?bouquet=pastel). */
+  id?: string;
+}
+
+interface Props {
+  id: string;
+  nom: string;
+  etiquette: string;
+  type?: 'text' | 'email' | 'tel' | 'date' | 'number';
+  requis?: boolean;
+  /** Obligatoire seulement quand son bloc est affiché (blocs conditionnels : voir champs.ts). */
+  requisSiVisible?: boolean;
+  autocomplete?: string;
+  aide?: string;
+  /** Zone de texte de N lignes. */
+  lignes?: number;
+  /** Liste déroulante. */
+  options?: readonly OptionListe[];
+  /** Texte du premier choix, vide, d'une liste. */
+  vide?: string;
+  /** Paramètre d'adresse qui présélectionne ce champ (ex. « bouquet »). */
+  param?: string;
+  /** Prend toute la largeur dans une grille de champs. */
+  pleine?: boolean;
+  /** Date : pas avant aujourd'hui (heure de Genève). */
+  minAujourdhui?: boolean;
+  inputmode?: 'text' | 'tel' | 'email' | 'numeric';
+  placeholder?: string;
+}
+
+const {
+  id,
+  nom,
+  etiquette,
+  type = 'text',
+  requis = false,
+  requisSiVisible = false,
+  autocomplete,
+  aide,
+  lignes,
+  options,
+  vide = 'Choisir…',
+  param,
+  pleine = false,
+  minAujourdhui = false,
+  inputmode,
+  placeholder,
+} = Astro.props;
+
+const idAide = aide ? `${id}-aide` : undefined;
+const commun = {
+  id,
+  name: nom,
+  required: requis,
+  autocomplete,
+  'aria-describedby': idAide,
+  'data-requis-si-visible': requisSiVisible ? '' : undefined,
+  class: 'champ__saisie',
+};
+---
+
+<div class:list={['champ', { 'champ--pleine': pleine }]}>
+  <label class="champ__etiquette" for={id}>
+    {etiquette}{!requis && !requisSiVisible && <span class="champ__facultatif"> (facultatif)</span>}
+  </label>
+  {
+    lignes ? (
+      <textarea {...commun} rows={lignes} placeholder={placeholder} />
+    ) : options ? (
+      <select {...commun} data-param={param}>
+        <option value="">{vide}</option>
+        {options.map((o) => (
+          <option value={o.valeur} data-id={o.id}>
+            {o.texte}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <input
+        {...commun}
+        type={type}
+        inputmode={inputmode}
+        placeholder={placeholder}
+        data-min-aujourdhui={minAujourdhui ? '' : undefined}
+      />
+    )
+  }
+  {aide && <p class="champ__aide" id={idAide}>{aide}</p>}
+</div>

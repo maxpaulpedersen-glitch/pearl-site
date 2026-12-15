@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Composants partagés : boutons, surtitres, statut d'ouverture, horaires,
+   apparitions au défilement.
+   ========================================================================== */
+
+/* — Surtitre : 12-14 px, majuscules, espacement 0,16 em — */
+.surtitre {
+  display: block;
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--or-texte);
+}
+
+.sur-sombre .surtitre,
+.fond-nuit .surtitre {
+  color: var(--or-clair);
+}
+
+/* — Boutons : pilules, hauteur minimale 52 px — */
+.btn {
+  --btn-bg: var(--vert-nuit);
+  --btn-fg: var(--ivoire);
+  --btn-bd: var(--vert-nuit);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.75rem;
+  border: 1.5px solid var(--btn-bd);
+  border-radius: var(--r-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-texte);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+
+/* Survol réservé aux appareils avec une vraie souris : sur écran tactile, :hover reste « collé » après un toucher. */
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ombre-douce);
+  }
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* Contour sombre, pour les actions secondaires sur fond clair. */
+.btn--contour {
+  --btn-bg: transparent;
+  --btn-fg: var(--encre);
+  --btn-bd: var(--encre);
+}
+
+@media (hover: hover) {
+  .btn--contour:hover {
+    --btn-bg: var(--encre);
+    --btn-fg: var(--ivoire);
+  }
+}
+
+/* Plein clair, pour les actions principales sur photo ou fond sombre. */
+.btn--clair {
+  --btn-bg: var(--ivoire);
+  --btn-fg: var(--vert-nuit);
+  --btn-bd: var(--ivoire);
+}
+
+@media (hover: hover) {
+  .btn--clair:hover {
+    --btn-bg: #fff;
+    --btn-bd: #fff;
+  }
+}
+
+/* Contour clair, pour les actions secondaires sur photo ou fond sombre. */
+.btn--contour-clair {
+  --btn-bg: transparent;
+  --btn-fg: var(--ivoire);
+  --btn-bd: rgb(247 243 236 / 0.75);
+}
+
+@media (hover: hover) {
+  .btn--contour-clair:hover {
+    --btn-bg: rgb(247 243 236 / 0.14);
+    --btn-bd: var(--ivoire);
+  }
+}
+
+/* — Statut « Ouvert / Fermé » : texte rempli côté navigateur, à l'heure de Genève — */
+.statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.5em;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.4;
+  transition: opacity 0.3s var(--ease);
+}
+
+.statut::before {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--gris);
+}
+
+.statut[data-ouvert='true']::before {
+  background: var(--ouvert);
+}
+
+/* Réserve la place avant que le script n'ait calculé le statut : pas de saut de mise en page. */
+.statut:not([data-pret]) {
+  opacity: 0;
+}
+
+/* Sans JavaScript, le statut ne peut pas être calculé : on ne l'affiche pas (le tableau d'horaires reste). */
+html:not(.js) .statut {
+  display: none;
+}
+
+/* — Tableau d'horaires : la ligne du jour est en gras (aria-current="date", posé par le script) — */
+.horaires {
+  font-size: var(--fs-small);
+}
+
+.horaires th,
+.horaires td {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--trait);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.horaires td {
+  text-align: right;
+}
+
+.horaires tr:last-child th,
+.horaires tr:last-child td {
+  border-bottom: 0;
+}
+
+.horaires tr[aria-current='date'] th,
+.horaires tr[aria-current='date'] td {
+  font-weight: 600;
+  color: var(--encre);
+}
+
+/* — Champs de formulaire : étiquette toujours visible, bord à 5,8:1 (gris sur ivoire) — */
+.champ {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.champ__etiquette {
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.champ__saisie {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 1.5px solid var(--gris);
+  border-radius: var(--r-pill);
+  background: var(--ivoire-carte);
+  color: var(--encre);
+  font: inherit;
+  transition:
+    border-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
+}
+
+textarea.champ__saisie {
+  min-height: 9rem;
+  border-radius: var(--r-md);
+  resize: vertical;
+}
+
+.champ__saisie:hover {
+  border-color: var(--encre);
+}
+
+.champ__saisie:focus-visible {
+  border-color: var(--encre);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.champ__facultatif {
+  font-weight: 400;
+  color: var(--gris);
+}
+
+.champ__aide {
+  font-size: 0.875rem;
+  color: var(--gris);
+}
+
+/* Liste déroulante : même pilule que les champs, avec une flèche dessinée. */
+select.champ__saisie {
+  appearance: none;
+  padding-right: 3rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2317201B' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 7.5l5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.1rem center;
+  background-size: 1rem;
+  cursor: pointer;
+}
+
+input[type='date'].champ__saisie {
+  min-width: 0;
+}
+
+/* Groupe de champs : titre en serif, espacement régulier. */
+.groupe {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.groupe__titre {
+  padding: 0;
+  margin-bottom: var(--s-2);
+  font-family: var(--font-serif);
+  font-size: 1.625rem;
+  line-height: 1.15;
+}
+
+.grille-champs {
+  display: grid;
+  gap: var(--s-4);
+}
+
+@media (min-width: 640px) {
+  .grille-champs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grille-champs > .champ--pleine {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Réassurances avant un bouton de commande : liste à coches. */
+.reassurances {
+  list-style: none;
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+}
+
+.reassurances li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.reassurances svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.15rem;
+  fill: none;
+  stroke: var(--or-texte);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Case à cocher : toute la ligne est cliquable ; coche dessinée en CSS. */
+.case {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.case input {
+  flex: none;
+  appearance: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0.05rem 0 0;
+  border: 1.5px solid var(--gris);
+  border-radius: var(--r-sm);
+  background: var(--ivoire-carte) center / 0.95rem no-repeat;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease);
+}
+
+.case input:checked {
+  border-color: var(--encre);
+  background-color: var(--encre);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23F7F3EC' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E");
+}
+
+.case input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Sur fond sombre : champs et cases clairs, bords à fort contraste. */
+.fond-nuit .champ__saisie,
+.formulaire--sombre .champ__saisie {
+  border-color: var(--sur-sombre-doux);
+  background: rgb(247 243 236 / 0.06);
+  color: var(--sur-sombre);
+}
+
+.fond-nuit .champ__saisie:hover,
+.fond-nuit .champ__saisie:focus-visible {
+  border-color: var(--ivoire);
+}
+
+.fond-nuit .case input {
+  border-color: var(--sur-sombre-doux);
+  background-color: transparent;
+}
+
+.fond-nuit .case input:checked {
+  border-color: var(--ivoire);
+  background-color: var(--ivoire);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2318261E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4 8-9'/%3E%3C/svg%3E");
+}
+
+.fond-nuit .case a {
+  color: var(--ivoire);
+}
+
+/* — Apparition au défilement : montée de 24 px en fondu, une seule fois — */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  transition-delay: var(--delai, 0s);
+}
+
+.js [data-reveal].est-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

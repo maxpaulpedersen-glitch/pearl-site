@@ -1,0 +1,35 @@
+---
+/**
+ * Contact, intitulé « Commande et devis » dans la navigation : formulaire général et coordonnées
+ * des deux boutiques. Les demandes précises passent de préférence par les formulaires dédiés.
+ */
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import FormulaireContact from '../components/contact/FormulaireContact.astro';
+import { boutiques } from '../data/boutiques';
+---
+
+<Base
+  titre="Commande et devis, fleuriste à Genève | Pearl"
+  description="Contactez Pearl, fleuriste à Genève : commande de bouquet, devis mariage ou événement, abonnement. Formulaire, téléphone et e-mail des deux boutiques."
+>
+  <EnTetePage surtitre="Contact">
+    <Fragment slot="titre">Commande et <em>devis</em></Fragment>
+    <p>
+      Une commande, un devis, une question ? Écrivez-nous ou appelez la boutique la plus proche : on vous répond avec
+      plaisir.
+    </p>
+    <Fragment slot="actions">
+      {
+        boutiques.map((b, i) => (
+          <a class={i === 0 ? 'btn' : 'btn btn--contour'} href={b.telephone.href}>
+            Appeler {b.quartier}
+            <span class="visually-hidden"> : {b.telephone.affichage}</span>
+          </a>
+        ))
+      }
+    </Fragment>
+  </EnTetePage>
+
+  <FormulaireContact />
+</Base>

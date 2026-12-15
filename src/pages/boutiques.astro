@@ -1,0 +1,80 @@
+---
+/**
+ * Nos boutiques : Eaux-Vives et Plainpalais en détail (horaires, adresse, carte), puis un renvoi vers
+ * la commande. Toutes les informations viennent de src/data/boutiques.ts.
+ */
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import FicheBoutique from '../components/boutiques/FicheBoutique.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { boutiques, reseaux } from '../data/boutiques';
+import { grapheBoutiques } from '../lib/jsonld';
+
+const [eauxVives, plainpalais] = boutiques;
+---
+
+<Base
+  titre="Fleuriste Eaux-Vives et Plainpalais, Genève | Pearl"
+  description="Pearl, fleuriste à Genève : rue de Montchoisy 25 (Eaux-Vives) et boulevard du Pont-d’Arve 46 (Plainpalais). Horaires, plan et contact."
+>
+  <Fragment slot="head">
+    <JsonLd donnees={grapheBoutiques(Astro.site!)} />
+  </Fragment>
+
+  <EnTetePage surtitre="Nos boutiques">
+    <Fragment slot="titre">Deux boutiques, <em>un même soin</em></Fragment>
+    <p>
+      Pearl vous accueille aux Eaux-Vives et à Plainpalais. Passez nous voir, appelez-nous ou écrivez-nous : on vous
+      conseille avec plaisir.
+    </p>
+    <Fragment slot="actions">
+      <a class="btn" href={`#${eauxVives.id}`}>{eauxVives.nom}</a>
+      <a class="btn btn--contour" href={`#${plainpalais.id}`}>{plainpalais.nom}</a>
+    </Fragment>
+  </EnTetePage>
+
+  <FicheBoutique boutique={eauxVives} photo="boutique" />
+  <FicheBoutique boutique={plainpalais} photo="boutiquePlainpalais" inverse sable />
+
+  <section class="section suite" aria-labelledby="titre-suite">
+    <div class="conteneur suite__contenu">
+      <h2 id="titre-suite" data-reveal>Une commande, <em>une question</em> ?</h2>
+      <p class="suite__texte" data-reveal style="--delai: 0.08s">
+        Commandez en ligne, demandez un devis ou écrivez-nous : nous vous répondons avec plaisir. Vous pouvez aussi nous
+        suivre sur
+        <a href={reseaux.instagram.url} target="_blank" rel="noopener noreferrer"
+          >Instagram<span class="visually-hidden"> (s’ouvre dans un nouvel onglet)</span></a
+        >
+        et
+        <a href={reseaux.facebook.url} target="_blank" rel="noopener noreferrer"
+          >Facebook<span class="visually-hidden"> (s’ouvre dans un nouvel onglet)</span></a
+        >.
+      </p>
+      <div class="suite__actions" data-reveal style="--delai: 0.14s">
+        <a class="btn" href="/bouquets">Commander un bouquet</a>
+        <a class="btn btn--contour" href="/contact">Commande et devis</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .suite__contenu {
+    display: grid;
+    justify-items: start;
+    gap: var(--s-4);
+  }
+
+  .suite__texte {
+    max-width: 38rem;
+    font-size: var(--fs-lead);
+    color: var(--gris);
+  }
+
+  .suite__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+</style>
